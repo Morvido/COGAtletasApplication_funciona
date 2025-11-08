@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COGAtletas - Panel Principal</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans">
+
+  <!-- Encabezado -->
+  <header class="bg-blue-800 text-white py-6 shadow-lg">
+    <div class="container mx-auto text-center">
+      <h1 class="text-3xl font-bold">Sistema Integral de Monitoreo y Gestión de Atletas</h1>
+      <p class="text-sm mt-2">Comité Olímpico Guatemalteco</p>
+    </div>
+  </header>
+
+  <!-- Contenedor principal -->
+  <main class="container mx-auto mt-10 px-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Módulo Atletas -->
+      <a href="dashboard.html#atletas" class="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+        <h2 class="text-xl font-bold text-blue-700 mb-2">🏃‍♂️ Atletas</h2>
+        <p class="text-gray-600 text-sm">Gestiona el registro, edición y eliminación de atletas activos del sistema.</p>
+      </a>
+
+      <!-- Módulo Entrenamientos -->
+      <a href="dashboard.html#entrenamientos" class="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+        <h2 class="text-xl font-bold text-blue-700 mb-2">🏋️ Entrenamientos</h2>
+        <p class="text-gray-600 text-sm">Registra y consulta sesiones de entrenamiento por atleta.</p>
+      </a>
+
+      <!-- Módulo Estadísticas -->
+      <a href="estadisticas.html" class="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+        <h2 class="text-xl font-bold text-blue-700 mb-2">📊 Estadísticas</h2>
+        <p class="text-gray-600 text-sm">Visualiza reportes de desempeño y evolución de atletas.</p>
+      </a>
+
+      <!-- Módulo Pagos -->
+      <a href="pagos.html" class="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+        <h2 class="text-xl font-bold text-blue-700 mb-2">💰 Pagos</h2>
+        <p class="text-gray-600 text-sm">Registra y administra los pagos mensuales o incentivos a los atletas.</p>
+      </a>
+
+      <!-- Módulo Exportar -->
+      <a href="estadisticas.html#export" class="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+        <h2 class="text-xl font-bold text-blue-700 mb-2">📤 Exportar Datos</h2>
+        <p class="text-gray-600 text-sm">Descarga la información general o por atleta en formato CSV.</p>
+      </a>
+
+      <!-- Módulo Configuración -->
+      <a href="#" class="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+        <h2 class="text-xl font-bold text-blue-700 mb-2">⚙️ Configuración</h2>
+        <p class="text-gray-600 text-sm">Ajustes del sistema, base de datos o preferencias del administrador.</p>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- Pie -->
+  <footer class="text-center py-6 text-gray-500 text-sm mt-10">
+    © 2025 Comité Olímpico Guatemalteco - Sistema COGAtletas
+  </footer>
+
+</body>
+</html>

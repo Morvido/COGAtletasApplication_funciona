@@ -8,3 +8,6 @@ import java.util.List;
 public interface BonusPolicy {
     BigDecimal calculate(List<Training> trainingsOfMonth);
 }
+
+//PEQUEÑA ESTRUCTURA SERA UTIILIZADA PARA LA CREACION DE LOS BONOS
+//PARA LOS ATLETAS

@@ -12,6 +12,11 @@ public class StatsController {
 
     private final StatsService statsService;
 
+    //AYUDA PARA CONTROLAR LAS ESTADISTICAS DE LOS ATLETAS
+    // SE CREA UN HISTORIAL DE LOS ATLETAS
+    // SE GUARDARA EL ROMEDIO
+    //MEJOR MARCA, COMPARACION Y EVOLUCION
+
     public StatsController(StatsService statsService) {
         this.statsService = statsService;
     }

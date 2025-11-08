@@ -1,0 +1,55 @@
+@startuml
+title COGAtletas - Endpoints REST (API v1)
+
+skinparam rectangle {
+  BackgroundColor #EFF6FF
+  BorderColor #2563EB
+  FontColor #111827
+  FontStyle bold
+}
+skinparam arrow {
+  Color #2563EB
+}
+skinparam componentStyle rectangle
+
+rectangle "AthleteController\n/api/v1/atletas" {
+  [GET /] --> "Listar todos los atletas"
+  [GET /{id}] --> "Obtener atleta por ID"
+  [POST /] --> "Registrar nuevo atleta"
+  [PUT /{id}] --> "Actualizar atleta existente"
+  [DELETE /{id}] --> "Eliminar atleta"
+}
+
+rectangle "TrainingController\n/api/v1/entrenamientos" {
+  [GET /] --> "Listar todos los entrenamientos"
+  [GET /atleta/{id}] --> "Listar entrenamientos por atleta"
+  [GET /filtro?from&to] --> "Listar entrenamientos por fecha"
+  [GET /ubicacion?atletaId&ubicacion] --> "Listar por ubicación"
+  [POST /] --> "Registrar entrenamiento"
+  [PUT /{id}] --> "Actualizar entrenamiento"
+  [DELETE /{id}] --> "Eliminar entrenamiento"
+}
+
+rectangle "PaymentController\n/api/v1/pagos" {
+  [POST /] --> "Registrar pago"
+  [GET /{id}] --> "Obtener pago por ID"
+  [GET /atleta/{id}] --> "Pagos por atleta"
+  [GET /filtro?from&to] --> "Pagos por periodo"
+  [PUT /{id}] --> "Actualizar pago"
+  [DELETE /{id}] --> "Eliminar pago"
+}
+
+rectangle "StatisticsExportController\n/api/v1/estadisticas/export" {
+  [GET /general.csv] --> "Exportar estadísticas generales"
+  [GET /atleta.csv] --> "Exportar por atleta"
+  [GET /evolucion.csv] --> "Exportar evolución de rendimiento"
+  [GET /ubicacion.csv] --> "Exportar nacional/internacional"
+  [GET /disciplinas.csv] --> "Exportar por disciplina"
+}
+
+rectangle "OpenApiConfig\n/swagger-ui" {
+  [GET /swagger-ui/index.html] --> "Documentación visual de API"
+  [GET /v3/api-docs] --> "Esquema JSON de API"
+}
+
+@enduml

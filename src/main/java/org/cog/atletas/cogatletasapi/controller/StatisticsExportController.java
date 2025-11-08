@@ -21,6 +21,10 @@ public class StatisticsExportController {
         this.exp = exp;
     }
 
+    //DECIDI CAMBIAR LA FORMA DE EXPORTACION, CREE STATISTICSCONTROLLER PARA ALMACENAR LOS DATOS
+    //AHORA PARA EXPORTAR SE CREO ESTA FUNCION QUE PERMITE EXPORTAR A CSV
+    //TAMBIEN SE PUEDE EXPORTAR A UN PDF
+
     @GetMapping(value = "/general.csv", produces = "text/csv")
     public ResponseEntity<byte[]> generalCsv(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

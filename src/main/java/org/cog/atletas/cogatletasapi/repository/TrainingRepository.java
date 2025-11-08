@@ -22,3 +22,5 @@ public interface TrainingRepository extends JpaRepository<Training, Long> {
 
     List<Training> findByAtleta_DisciplinaAndFechaBetween(String disciplina, LocalDate from, LocalDate to);
 }
+
+// REPOSITORIO PARA LOS ENTRENAMIENTOS

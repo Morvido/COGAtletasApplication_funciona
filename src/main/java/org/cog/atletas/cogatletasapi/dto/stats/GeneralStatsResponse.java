@@ -7,9 +7,9 @@ public class GeneralStatsResponse {
     private long totalEntrenamientos;
     private long entrenamientosNacionales;
     private long entrenamientosInternacionales;
-    private Double promedioValorNumerico; // sobre los que tienen valor
-    private Double mejorMarcaMayor; // máximo valorNumerico
-    private Double mejorMarcaMenor; // mínimo valorNumerico
+    private Double promedioValorNumerico; // TRABAJA EL PROYEDIO Y COMPARACION DE DATOS
+    private Double mejorMarcaMayor; // ESTE ES PARA EL MAYOR DATO
+    private Double mejorMarcaMenor; // ESTE ES PARA EL MENOR DATO
     private LocalDate from;
     private LocalDate to;
 

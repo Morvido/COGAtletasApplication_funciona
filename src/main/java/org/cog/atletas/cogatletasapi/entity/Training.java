@@ -18,10 +18,10 @@ public class Training {
 
     private String valorRendimiento;
 
-    // 🔹 Nuevo: valor numérico opcional para estadísticas
+    // VALOR NUMERICO PARA LOS ENTRENAMIENTOS
     private Double valorNumerico;
 
-    // 🔹 Nuevo: criterio de medición
+    // ESTE ES EL CRITERIO DE MEDICON DE LA METRICA
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
     private Metrica metrica = Metrica.MAYOR_MEJOR;
@@ -29,18 +29,18 @@ public class Training {
     private String ubicacion;
     private String pais;
 
-    // 🔹 Relación con Atleta
+    // CREAMOS UNA RELACION DE ATLETA DEL IDE CON EL ATLETA
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "athlete_id")
     private Athlete atleta;
 
-    // 🔹 Enum interno
+    // CREAMOS UNA NUMERACION INTERNA
     public enum Metrica {
         MAYOR_MEJOR,
         MENOR_MEJOR
     }
 
-    // Getters y Setters
+    // GETTERS Y SETTERS DEL ENTRENAMIENTO
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

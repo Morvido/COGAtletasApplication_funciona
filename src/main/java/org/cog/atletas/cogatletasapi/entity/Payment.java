@@ -13,11 +13,11 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Periodo pagado
+    // ESTOS SON LOS PARAMETROS DE TIEMPO PARA LOS PAGOS
     private int year;   // ej. 2025
     private int month;  // 1..12
 
-    // Datos base
+    // LA BASE DE DATOS SE QUE TENDRA EN EL API
     private int trainingsCount;
 
     @Column(precision = 12, scale = 2)
@@ -35,7 +35,7 @@ public class Payment {
     @JoinColumn(name = "athlete_id")
     private Athlete atleta;
 
-    // Getters & setters
+    // GETTERS Y SETTTERS DE PAGOS
     public Long getId() { return id; }
     public int getYear() { return year; }
     public void setYear(int year) { this.year = year; }

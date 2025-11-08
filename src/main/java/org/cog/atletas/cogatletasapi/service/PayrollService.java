@@ -10,3 +10,5 @@ public interface PayrollService {
     List<PaymentResponse> listByAthlete(Long atletaId);
     List<PaymentResponse> listByMonth(int year, int month);
 }
+
+// LAS IMPLEMENTACIONES DE PAGOS

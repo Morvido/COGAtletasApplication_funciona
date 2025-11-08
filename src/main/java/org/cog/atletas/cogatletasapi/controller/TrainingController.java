@@ -22,45 +22,52 @@ public class TrainingController {
         this.trainingService = trainingService;
     }
 
-    // Crear entrenamiento
+    // ESTA PARTE ES VITAL, SE CREARAN LOS ENTRENAMIENTOS
     @PostMapping
     public ResponseEntity<TrainingResponse> crear(@Valid @RequestBody TrainingRequest request) {
         return ResponseEntity.ok(trainingService.crear(request));
     }
 
-    // Listar todos
+    // AGREGAR ENTRENAMIENTOS LISTANDO A LOS ATLETAS
     @GetMapping
     public ResponseEntity<List<TrainingResponse>> listar() {
         return ResponseEntity.ok(trainingService.listar());
     }
 
-    // Obtener por ID
+    // CREAR ENTRENAMIENTO SOLO POR EL ID
     @GetMapping("/{id}")
     public ResponseEntity<TrainingResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(trainingService.obtener(id));
     }
 
-    // Actualizar
+    // ACTUALIZAR, ES UNA FORMA PARA MANTENER EL CODIGO SIN PROBLEMAS Y RESPALDO
+    //AL NO CARGAR LOS ATLETAS AGREGADOS
+
     @PutMapping("/{id}")
     public ResponseEntity<TrainingResponse> actualizar(@PathVariable Long id,
                                                        @Valid @RequestBody TrainingRequest request) {
         return ResponseEntity.ok(trainingService.actualizar(id, request));
     }
 
-    // Eliminar
+    // ELIMINAR LOS ENTRENAMIENTOS DE LOS ATLETAS
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         trainingService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
 
-    // Listar por atleta
+    // LISTADOS DE ATLETAS PARA ENTRENAMIENTOS
+    //LISTADO DE ATLETAS, RANGOS Y FECHAS
+    //UBICACIO DE LOS ATLETAS
+
+
     @GetMapping("/athlete/{athleteId}")
     public ResponseEntity<List<TrainingResponse>> listarPorAtleta(@PathVariable Long athleteId) {
         return ResponseEntity.ok(trainingService.listarPorAtleta(athleteId));
     }
 
-    // Listar por atleta y rango de fechas ?from=YYYY-MM-DD&to=YYYY-MM-DD
+    // AGREGUE LA FORMA from=YYYY-MM-DD&to=YYYY-MM-DD
     @GetMapping("/athlete/{athleteId}/range")
     public ResponseEntity<List<TrainingResponse>> listarPorAtletaYFecha(
             @PathVariable Long athleteId,
@@ -69,7 +76,7 @@ public class TrainingController {
         return ResponseEntity.ok(trainingService.listarPorAtletaYFecha(athleteId, from, to));
     }
 
-    // Listar por atleta y ubicación ?ubicacion=nacional|internacional
+    // SE REALIZA LA COMPARACION ?ubicacion=nacional|internacional
     @GetMapping("/athlete/{athleteId}/location")
     public ResponseEntity<List<TrainingResponse>> listarPorAtletaYUbicacion(
             @PathVariable Long athleteId,

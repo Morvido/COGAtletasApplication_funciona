@@ -24,7 +24,7 @@ public class StatsResponses {
             this.ubicacion = ubicacion;
             this.pais = pais;
         }
-        // getters...
+        // AQUI ESTAN LOS GETTERS DEL PROYECTO
         public Long getTrainingId() { return trainingId; }
         public LocalDate getFecha() { return fecha; }
         public String getTipo() { return tipo; }

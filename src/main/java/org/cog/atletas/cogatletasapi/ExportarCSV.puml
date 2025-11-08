@@ -1,0 +1,64 @@
+@startuml
+
+title Flujo - Exportar Estadísticas Generales a CSV
+
+' === Actores y Participantes ===
+actor Usuario
+participant "FrontEnd\n(estadisticas.html)" as FE
+participant "StatisticsExportController" as SEC
+participant "StatisticsExportServiceImpl" as SES
+participant "AthleteRepository" as AR
+participant "TrainingRepository" as TR
+participant "PaymentRepository" as PR
+database "MariaDB" as DB
+
+' === Flujo ===
+Usuario -> FE : 1. Hace clic en "Exportar General CSV"
+activate FE
+
+FE -> SEC : 2. GET /api/v1/estadisticas/export/general.csv?from=...&to=...
+activate SEC
+
+SEC -> SES : 3. generalAsCsv(from, to)
+activate SES
+
+SES -> AR : 4. findAll()
+activate AR
+AR -> DB : SELECT * FROM atletas
+DB --> AR : Lista de atletas
+deactivate AR
+
+SES -> TR : 5. findAll()
+activate TR
+TR -> DB : SELECT * FROM entrenamientos
+DB --> TR : Lista de entrenamientos
+deactivate TR
+
+SES -> PR : 6. findAll()
+activate PR
+PR -> DB : SELECT * FROM pagos
+DB --> PR : Lista de pagos
+deactivate PR
+
+SES --> SEC : 7. String CSV generado
+deactivate SES
+
+SEC --> FE : 8. ResponseEntity con CSV (Content-Disposition: attachment)
+deactivate SEC
+
+FE --> Usuario : 9. Descarga automática del archivo .csv
+deactivate FE
+
+' === Notas opcionales ===
+note right of SEC
+  @GetMapping("/general.csv")
+  @ResponseBody
+  Content-Type: text/csv
+end note
+
+note right of SES
+  Procesa datos y genera CSV con encabezados:
+  "Atleta", "Disciplina", "Entrenamientos", "Pagos", etc.
+end note
+
+@enduml

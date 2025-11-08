@@ -1,0 +1,358 @@
+@startuml
+title COGAtletas - Diagrama UML (Arquitectura y Dominio)
+
+' Proyecto: COGAtletas (Spring Boot 3.5.x, Java 21, MariaDB)
+' Módulos cubiertos:
+'  - Entidades: Athlete, Training, Payment
+'  - DTOs: AthleteRequest/Response, TrainingRequest/Response, PaymentRequest/Response, ApiResponse
+'  - Repositorios: AthleteRepository, TrainingRepository, PaymentRepository
+'  - Servicios: AthleteService, TrainingService, PaymentService, StatisticsExportService (+impl)
+'  - Controladores: AthleteController, TrainingController, PaymentController, StatisticsExportController
+'  - Config: OpenApiConfig
+'  - Aplicación: CogatletasApplication
+'  - Relaciones clave:
+'      Athlete 1..* Training
+'      Athlete 1..* Payment
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam stereotypeCBackgroundColor #EFF6FF
+skinparam stereotypeABackgroundColor #ECFDF5
+skinparam stereotypeIBackgroundColor #FEF3C7
+
+' === ESTILOS PERSONALIZADOS ===
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #333333
+}
+skinparam stereotypeCBackgroundColor #D4EDDA
+skinparam stereotypeIBackgroundColor #FFF3CD
+
+package "application" {
+  class CogatletasApplication <<application>> {
+    + main(String[] args)
+  }
+}
+
+package "config" {
+  class OpenApiConfig <<configuration>> {
+    - title: String
+    - description: String
+    - version: String
+    + customOpenAPI() : OpenAPI
+  }
+}
+
+package "entity" {
+  class Athlete {
+    + id: Long
+    + nombreCompleto: String
+    + edad: Integer
+    + disciplina: String
+    + departamento: String
+    + nacionalidad: String
+    + fechaIngreso: LocalDate
+  }
+
+  class Training {
+    + id: Long
+    + fecha: LocalDate
+    + tipo: String
+    + valorRendimiento: String
+    + ubicacion: String
+    + pais: String
+    + valorNumerico: Double
+    + metrica: Metrica
+  }
+
+  enum Metrica {
+    MAYOR_MEJOR
+    MENOR_MEJOR
+  }
+
+  class Payment {
+    + id: Long
+    + periodo: LocalDate
+    + monto: BigDecimal
+    + estado: EstadoPago
+  }
+
+  enum EstadoPago {
+    PENDIENTE
+    PAGADO
+    ANULADO
+  }
+}
+
+package "dto" {
+  class ApiResponse<T> {
+    + ok: boolean
+    + message: String
+    + data: T
+  }
+
+  class AthleteRequest {
+    + nombreCompleto: String
+    + edad: Integer
+    + disciplina: String
+    + departamento: String
+    + nacionalidad: String
+    + fechaIngreso: LocalDate
+  }
+
+  class AthleteResponse {
+    + id: Long
+    + nombreCompleto: String
+    + edad: Integer
+    + disciplina: String
+    + departamento: String
+    + nacionalidad: String
+    + fechaIngreso: LocalDate
+  }
+
+  class TrainingRequest {
+    + atletaId: Long
+    + fecha: LocalDate
+    + tipo: String
+    + valorRendimiento: String
+    + ubicacion: String
+    + pais: String
+    + valorNumerico: Double
+    + metrica: String
+  }
+
+  class TrainingResponse {
+    + id: Long
+    + fecha: LocalDate
+    + tipo: String
+    + valorRendimiento: String
+    + ubicacion: String
+    + pais: String
+    + atletaId: Long
+    + atletaNombre: String
+  }
+
+  class PaymentRequest {
+    + atletaId: Long
+    + periodo: LocalDate
+    + monto: BigDecimal
+    + estado: String
+  }
+
+  class PaymentResponse {
+    + id: Long
+    + atletaId: Long
+    + atletaNombre: String
+    + periodo: LocalDate
+    + monto: BigDecimal
+    + estado: String
+  }
+}
+
+package "repository" {
+  interface AthleteRepository <<repository>> {
+    + findAll() : List<Athlete>
+    + findById(id: Long) : Optional<Athlete>
+    + save(a: Athlete) : Athlete
+    + deleteById(id: Long)
+  }
+
+  interface TrainingRepository <<repository>> {
+    + findAll() : List<Training>
+    + findByAtleta_Id(atletaId: Long) : List<Training>
+    + findByAtleta_IdAndFechaBetween(...) : List<Training>
+    + findByAtleta_IdAndUbicacion(...) : List<Training>
+    + findById(id: Long) : Optional<Training>
+    + save(t: Training) : Training
+    + deleteById(id: Long)
+    + existsById(id: Long) : boolean
+  }
+
+  interface PaymentRepository <<repository>> {
+    + findByAtleta_Id(atletaId: Long) : List<Payment>
+    + findByPeriodoBetween(from, to) : List<Payment>
+    + save(p: Payment) : Payment
+    + findById(id: Long) : Optional<Payment>
+    + deleteById(id: Long)
+  }
+}
+
+package "service" {
+  interface AthleteService <<service>> {
+    + crear(req: AthleteRequest) : AthleteResponse
+    + obtener(id: Long) : AthleteResponse
+    + listar() : List<AthleteResponse>
+    + actualizar(id: Long, req: AthleteRequest) : AthleteResponse
+    + eliminar(id: Long)
+  }
+
+  interface TrainingService <<service>> {
+    + crear(req: TrainingRequest) : TrainingResponse
+    + obtener(id: Long) : TrainingResponse
+    + listar() : List<TrainingResponse>
+    + listarPorAtleta(atletaId: Long) : List<TrainingResponse>
+    + listarPorAtletaYFecha(...) : List<TrainingResponse>
+    + listarPorAtletaYUbicacion(...) : List<TrainingResponse>
+    + actualizar(id: Long, req: TrainingRequest) : TrainingResponse
+    + eliminar(id: Long)
+  }
+
+  interface PaymentService <<service>> {
+    + crear(req: PaymentRequest) : PaymentResponse
+    + obtener(id: Long) : PaymentResponse
+    + listarPorAtleta(atletaId: Long) : List<PaymentResponse>
+    + listarPorPeriodo(from, to) : List<PaymentResponse>
+    + actualizar(id: Long, req: PaymentRequest) : PaymentResponse
+    + eliminar(id: Long)
+  }
+
+  interface StatisticsExportService <<service>> {
+    + generalAsCsv(from, to) : String
+    + athleteAsCsv(atletaId, from, to) : String
+    + evolutionAsCsv(atletaId, from, to) : String
+    + byDisciplineAsCsv(from, to) : String
+    + nationalVsInternationalAsCsv(atletaId, from, to) : String
+  }
+}
+
+package "service.impl" {
+  class AthleteServiceImpl <<service>> {
+    - athleteRepository: AthleteRepository
+    + crear(...)
+    + obtener(...)
+    + listar(...)
+    + actualizar(...)
+    + eliminar(...)
+  }
+
+  class TrainingServiceImpl <<service>> {
+    - trainingRepository: TrainingRepository
+    - athleteRepository: AthleteRepository
+    + crear(...)
+    + obtener(...)
+    + listar(...)
+    + listarPorAtleta(...)
+    + listarPorAtletaYFecha(...)
+    + listarPorAtletaYUbicacion(...)
+    + actualizar(...)
+    + eliminar(...)
+  }
+
+  class PaymentServiceImpl <<service>> {
+    - paymentRepository: PaymentRepository
+    - athleteRepository: AthleteRepository
+    + crear(...)
+    + obtener(...)
+    + listarPorAtleta(...)
+    + listarPorPeriodo(...)
+    + actualizar(...)
+    + eliminar(...)
+  }
+
+  class StatisticsExportServiceImpl <<service>> {
+    - athleteRepository: AthleteRepository
+    - trainingRepository: TrainingRepository
+    - paymentRepository: PaymentRepository
+    + generalAsCsv(...)
+    + athleteAsCsv(...)
+    + evolutionAsCsv(...)
+    + byDisciplineAsCsv(...)
+    + nationalVsInternationalAsCsv(...)
+  }
+}
+
+package "controller" {
+  class AthleteController <<controller>> {
+    - athleteService: AthleteService
+    + listar() : ApiResponse<List<AthleteResponse>>
+    + obtener(id) : ApiResponse<AthleteResponse>
+    + crear(req) : ApiResponse<AthleteResponse>
+    + actualizar(id, req) : ApiResponse<AthleteResponse>
+    + eliminar(id) : ApiResponse<Void>
+  }
+
+  class TrainingController <<controller>> {
+    - trainingService: TrainingService
+    + listar() : ApiResponse<List<TrainingResponse>>
+    + listarPorAtleta(id) : ApiResponse<List<TrainingResponse>>
+    + listarPorAtletaYFecha(...)
+    + listarPorAtletaYUbicacion(...)
+    + obtener(id)
+    + crear(req)
+    + actualizar(id, req)
+    + eliminar(id)
+  }
+
+  class PaymentController <<controller>> {
+    - paymentService: PaymentService
+    + crear(req)
+    + obtener(id)
+    + listarPorAtleta(id)
+    + listarPorPeriodo(from, to)
+    + actualizar(id, req)
+    + eliminar(id)
+  }
+
+  class StatisticsExportController <<controller>> {
+    - exp: StatisticsExportService
+    + generalCsv(from, to) : ResponseEntity
+    + atletaCsv(atletaId, from, to) : ResponseEntity
+    + evolucionCsv(...)
+    + ubicacionCsv(...)
+    + disciplinasCsv(...)
+  }
+}
+
+' ===================== RELACIONES DE DOMINIO =====================
+Athlete "1" o-- "0..*" Training : entrenamientos
+Athlete "1" o-- "0..*" Payment  : pagos
+Training --> Metrica
+Payment --> EstadoPago
+
+' ===================== REPOS <-> ENTIDADES =====================
+AthleteRepository ..> Athlete
+TrainingRepository ..> Training
+PaymentRepository ..> Payment
+
+' ===================== IMPL <-> REPOS =====================
+AthleteServiceImpl --> AthleteRepository
+TrainingServiceImpl --> TrainingRepository
+TrainingServiceImpl --> AthleteRepository
+PaymentServiceImpl --> PaymentRepository
+PaymentServiceImpl --> AthleteRepository
+StatisticsExportServiceImpl --> AthleteRepository
+StatisticsExportServiceImpl --> TrainingRepository
+StatisticsExportServiceImpl --> PaymentRepository
+
+' ===================== INTERFACES <-> IMPL =====================
+AthleteService <|.. AthleteServiceImpl
+TrainingService <|.. TrainingServiceImpl
+PaymentService <|.. PaymentServiceImpl
+StatisticsExportService <|.. StatisticsExportServiceImpl
+
+' ===================== CONTROLLERS <-> SERVICES =====================
+AthleteController --> AthleteService
+TrainingController --> TrainingService
+PaymentController --> PaymentService
+StatisticsExportController --> StatisticsExportService
+
+' ===================== DTOs usados en Controladores =====================
+AthleteController ..> AthleteRequest
+AthleteController ..> AthleteResponse
+TrainingController ..> TrainingRequest
+TrainingController ..> TrainingResponse
+PaymentController ..> PaymentRequest
+PaymentController ..> PaymentResponse
+AthleteController ..> ApiResponse
+TrainingController ..> ApiResponse
+PaymentController ..> ApiResponse
+
+' ===================== APP & CONFIG =====================
+CogatletasApplication ..> AthleteController
+CogatletasApplication ..> TrainingController
+CogatletasApplication ..> PaymentController
+CogatletasApplication ..> StatisticsExportController
+OpenApiConfig ..> CogatletasApplication
+
+@enduml

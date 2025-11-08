@@ -16,3 +16,5 @@ public interface TrainingService {
     TrainingResponse actualizar(Long id, TrainingRequest request);
     void eliminar(Long id);
 }
+
+// LAS IMPLEMENTACIONES DE LOS ENTRENAMIENTOS

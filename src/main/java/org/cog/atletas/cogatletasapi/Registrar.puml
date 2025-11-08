@@ -1,0 +1,26 @@
+@startuml
+title Flujo - Registrar Entrenamiento
+
+actor Usuario
+participant "FrontEnd (HTML/JS)" as FE
+participant "TrainingController" as TC
+participant "TrainingServiceImpl" as TS
+participant "TrainingRepository" as TR
+participant "AthleteRepository" as AR
+database "MariaDB" as DB
+
+Usuario -> FE : Ingresa datos del entrenamiento
+FE -> TC : POST /api/v1/entrenamientos (TrainingRequest)
+TC -> TS : crear(req)
+TS -> AR : findById(atletaId)
+AR -> DB : SELECT * FROM atletas WHERE id = ?
+DB --> AR : Athlete encontrado
+TS -> TR : save(Training)
+TR -> DB : INSERT INTO entrenamientos (...)
+DB --> TR : OK (ID generado)
+TR --> TS : Training persistido
+TS --> TC : TrainingResponse
+TC --> FE : Respuesta JSON 201 Created
+FE --> Usuario : "Entrenamiento registrado exitosamente"
+
+@enduml

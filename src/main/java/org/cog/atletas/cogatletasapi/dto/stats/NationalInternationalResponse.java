@@ -6,6 +6,9 @@ public class NationalInternationalResponse {
     private Double promedioNacional;
     private Double promedioInternacional;
 
+
+    //ALMACENA LOS DATOS MENSUALES DE LA COMPARATIVA
+
     public NationalInternationalResponse(long nacionales, long internacionales,
                                          Double promedioNacional, Double promedioInternacional) {
         this.nacionales = nacionales;

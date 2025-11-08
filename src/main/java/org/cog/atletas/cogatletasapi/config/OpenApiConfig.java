@@ -12,8 +12,8 @@ public class OpenApiConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("COG Atletas API")
-                        .version("1.0.0")
-                        .description("API para la gestión y monitoreo de atletas de alto rendimiento del Comité Olímpico Guatemalteco"));
+                        .title("COG Atletas API")  //Nombre principal que nos da SpringBoot
+                        .version("1.0.0") // La versión en la que trabajaremos la API
+                        .description("API para la gestión y monitoreo de atletas de alto rendimiento del Comité Olímpico Guatemalteco")); //Una pequeña descripción que veremos al ejecutar la API
     }
 }

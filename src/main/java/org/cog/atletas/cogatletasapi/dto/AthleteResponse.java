@@ -11,6 +11,9 @@ public class AthleteResponse {
     private String nacionalidad;
     private LocalDate fechaIngreso;
 
+
+    //RESPONSE DE LOS ATLETAS
+
     public AthleteResponse(Long id, String nombreCompleto, int edad,
                            String disciplina, String departamento,
                            String nacionalidad, LocalDate fechaIngreso) {
@@ -23,7 +26,8 @@ public class AthleteResponse {
         this.fechaIngreso = fechaIngreso;
     }
 
-    // Getters
+    // GETTERS
+
     public Long getId() { return id; }
     public String getNombreCompleto() { return nombreCompleto; }
     public int getEdad() { return edad; }

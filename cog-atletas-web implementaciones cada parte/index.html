@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>COG | Gestión de Atletas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0b1220;--card:#121a2b;--muted:#95a3b9;--text:#eaf0ff;--accent:#4cc9f0;--accent-2:#00d1a0;--danger:#ff6b6b;
+      --bd:#223053;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial}
+    .wrap{max-width:1100px;margin:32px auto;padding:0 16px}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    h1{font-size:22px;margin:0}
+    .card{background:linear-gradient(180deg,#0e1627, #0a1222);border:1px solid var(--bd);border-radius:14px;padding:16px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+    .btn{border:1px solid var(--bd);background:#0f1830;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}
+    .btn:hover{border-color:#36508b}
+    .btn.primary{background:linear-gradient(180deg,#15335a, #102949);border-color:#2f5aa7}
+    .btn.accent{background:linear-gradient(180deg,#0d3340,#0b2b36);border-color:#1d8fb1;color:#dff7ff}
+    .btn.danger{background:linear-gradient(180deg,#3a1218,#2b0d12);border-color:#7c2230;color:#ffdfe1}
+    .search{flex:1;min-width:220px;display:flex;gap:8px}
+    .search input{flex:1;background:#0b1324;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;color:var(--text)}
+    table{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+    thead th{font-weight:600;color:#c9d4ea;text-align:left;padding:12px;border-bottom:1px solid var(--bd);background:#0e1730;position:sticky;top:0}
+    tbody td{padding:12px;border-bottom:1px solid #1a2340}
+    tr:hover td{background:#0b1429}
+    .empty{padding:24px;text-align:center;color:var(--muted)}
+    .badge{display:inline-block;padding:4px 8px;border:1px solid #2c416e;border-radius:999px;color:#b9c8ea;font-size:12px;background:#0b1631}
+    .row-actions{display:flex;gap:8px}
+    a.link{color:var(--accent);text-decoration:none}
+    a.link:hover{text-decoration:underline}
+    footer{margin:18px 0 4px;color:#7f8fb0;font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Gestión de Atletas</h1>
+      <button class="btn primary" id="nuevoBtn">➕ Nuevo atleta</button>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="search">
+          <input id="q" placeholder="Buscar por nombre / disciplina / departamento…" />
+          <button class="btn accent" id="buscarBtn">Buscar</button>
+          <button class="btn" id="limpiarBtn">Limpiar</button>
+        </div>
+      </div>
+
+      <div id="tableWrap">
+        <div class="empty">Cargando…</div>
+      </div>
+    </div>
+
+    <footer>COG · COGAtletas · demo web</footer>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8085/api/v1";
+    const RUTA_ATLETAS = API_BASE + "/atletas";
+
+    const state = {
+      atletas: [],
+      filtro: ""
+    };
+
+    const $ = (s, el=document)=>el.querySelector(s);
+    const $$ = (s, el=document)=>el.querySelectorAll(s);
+
+    $("#nuevoBtn").addEventListener("click", ()=>{
+      // Más adelante crearemos nuevo.html. Por ahora deja el enlace planificado:
+      window.location.href = "nuevo.html";
+    });
+
+    $("#buscarBtn").addEventListener("click", ()=>{
+      state.filtro = $("#q").value.trim().toLowerCase();
+      renderTabla();
+    });
+
+    $("#limpiarBtn").addEventListener("click", ()=>{
+      $("#q").value = "";
+      state.filtro = "";
+      renderTabla();
+    });
+
+    async function cargarAtletas(){
+      setEmpty("Cargando…");
+      try{
+        const res = await fetch(RUTA_ATLETAS);
+        if(!res.ok) throw new Error("HTTP "+res.status);
+        const data = await res.json();
+        state.atletas = Array.isArray(data) ? data : (data.content ?? []); // soporta Pageable o lista
+        renderTabla();
+      }catch(err){
+        console.error(err);
+        setEmpty("Error al cargar atletas. Ver consola.");
+      }
+    }
+
+    function filtrar(lista){
+      if(!state.filtro) return lista;
+      const q = state.filtro;
+      return lista.filter(a=>{
+        const campos = [
+          a.nombreCompleto, a.disciplina, a.departamento, a.nacionalidad, (a.edad+"")
+        ].map(x => (x??"").toString().toLowerCase());
+        return campos.some(c => c.includes(q));
+      });
+    }
+
+    function setEmpty(texto){
+      $("#tableWrap").innerHTML = `<div class="empty">${texto}</div>`;
+    }
+
+    function renderTabla(){
+      const lista = filtrar(state.atletas);
+      if(!lista.length){
+        setEmpty("No hay atletas registrados.");
+        return;
+      }
+      const rows = lista.map(a=>{
+        const edad = (a.edad ?? "—");
+        const depto = a.departamento ? `<span class="badge">${a.departamento}</span>` : "—";
+        return `
+          <tr>
+            <td>${a.id ?? "—"}</td>
+            <td>${esc(a.nombreCompleto ?? "—")}</td>
+            <td>${esc(a.disciplina ?? "—")}</td>
+            <td>${edad}</td>
+            <td>${depto}</td>
+            <td class="row-actions">
+              <a class="link" href="detalle.html?id=${a.id}">Ver</a>
+              <a class="link" href="editar.html?id=${a.id}">Editar</a>
+              <button class="btn danger" onclick="eliminarAtleta(${a.id})">Eliminar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      $("#tableWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th style="width:80px">ID</th>
+              <th>Nombre</th>
+              <th>Disciplina</th>
+              <th style="width:90px">Edad</th>
+              <th style="width:160px">Departamento</th>
+              <th style="width:260px">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    async function eliminarAtleta(id){
+      if(!confirm("¿Eliminar atleta ID "+id+"?")) return;
+      try{
+        const res = await fetch(`${RUTA_ATLETAS}/${id}`, { method: "DELETE" });
+        if(!res.ok) throw new Error("HTTP "+res.status);
+        // Actualizamos la lista local sin recargar:
+        state.atletas = state.atletas.filter(a => a.id !== id);
+        renderTabla();
+        alert("Atleta eliminado.");
+      }catch(err){
+        console.error(err);
+        alert("No se pudo eliminar. Revisa la consola.");
+      }
+    }
+
+    function esc(s){ return String(s).replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m])); }
+
+    // Carga inicial
+    cargarAtletas();
+  </script>
+</body>
+</html>

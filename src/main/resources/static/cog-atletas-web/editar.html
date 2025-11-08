@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Atleta | COG</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      background:#0b1220;
+      color:#eaf0ff;
+      font-family:system-ui, Arial, sans-serif;
+      margin:0;
+      padding:30px;
+    }
+    h1{text-align:center;margin-bottom:20px}
+    form{
+      max-width:700px;
+      margin:0 auto;
+      background:#121a2b;
+      padding:25px;
+      border-radius:12px;
+      border:1px solid #223053;
+      box-shadow:0 2px 6px rgba(0,0,0,0.3);
+    }
+    label{display:block;margin:12px 0 6px;font-weight:bold}
+    input{
+      width:100%;
+      padding:10px;
+      border:none;
+      border-radius:8px;
+      background:#0e172d;
+      color:#eaf0ff;
+    }
+    .fila{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .acciones{display:flex;justify-content:center;gap:14px;margin-top:20px}
+    button,a{
+      padding:10px 18px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      text-decoration:none;
+      color:#fff;
+      font-weight:bold;
+    }
+    .primario{background:#2f6bf1}
+    .secundario{background:#555}
+    .msg{text-align:center;margin-bottom:12px;font-weight:bold}
+  </style>
+</head>
+<body>
+  <h1>✏️ Editar Atleta</h1>
+  <div id="msg" class="msg"></div>
+
+  <form id="form">
+    <div class="fila">
+      <div>
+        <label for="nombreCompleto">Nombre completo</label>
+        <input id="nombreCompleto" name="nombreCompleto" required />
+      </div>
+      <div>
+        <label for="edad">Edad</label>
+        <input id="edad" name="edad" type="number" min="0" required />
+      </div>
+    </div>
+
+    <div class="fila">
+      <div>
+        <label for="disciplina">Disciplina</label>
+        <input id="disciplina" name="disciplina" required />
+      </div>
+      <div>
+        <label for="departamento">Departamento</label>
+        <input id="departamento" name="departamento" />
+      </div>
+    </div>
+
+    <div class="fila">
+      <div>
+        <label for="nacionalidad">Nacionalidad</label>
+        <input id="nacionalidad" name="nacionalidad" />
+      </div>
+      <div>
+        <label for="fechaIngreso">Fecha de ingreso</label>
+        <input id="fechaIngreso" name="fechaIngreso" type="date" />
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button type="submit" class="primario">Guardar Cambios</button>
+      <a href="index.html" class="secundario">Volver</a>
+    </div>
+  </form>
+
+  <script>
+    const API = "http://localhost:8085/api/v1/atletas";
+    const form = document.getElementById("form");
+    const msg = document.getElementById("msg");
+
+    // obtener el id desde la URL ?id=#
+    const params = new URLSearchParams(window.location.search);
+    const atletaId = params.get("id");
+    if(!atletaId){
+      msg.textContent = "❌ No se especificó un atleta.";
+      msg.style.color = "#ff6b6b";
+      form.style.display = "none";
+    } else {
+      cargarDatos(atletaId);
+    }
+
+    async function cargarDatos(id){
+      msg.textContent = "Cargando datos...";
+      msg.style.color = "#ffd500";
+      try{
+        const res = await fetch(`${API}/${id}`);
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        const a = await res.json();
+        form.nombreCompleto.value = a.nombreCompleto || "";
+        form.edad.value = a.edad || "";
+        form.disciplina.value = a.disciplina || "";
+        form.departamento.value = a.departamento || "";
+        form.nacionalidad.value = a.nacionalidad || "";
+        form.fechaIngreso.value = a.fechaIngreso || "";
+        msg.textContent = "";
+      }catch(err){
+        console.error(err);
+        msg.textContent = "❌ Error al cargar datos: " + err.message;
+        msg.style.color = "#ff6b6b";
+      }
+    }
+
+    form.addEventListener("submit", async (ev)=>{
+      ev.preventDefault();
+      msg.textContent = "Guardando...";
+      msg.style.color = "#ffd500";
+
+      const data = {
+        nombreCompleto: form.nombreCompleto.value.trim(),
+        edad: Number(form.edad.value),
+        disciplina: form.disciplina.value.trim(),
+        departamento: form.departamento.value.trim(),
+        nacionalidad: form.nacionalidad.value.trim(),
+        fechaIngreso: form.fechaIngreso.value || null
+      };
+
+      try{
+        const res = await fetch(`${API}/${atletaId}`, {
+          method: "PUT",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(data)
+        });
+
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        msg.textContent = "✅ Cambios guardados correctamente";
+        msg.style.color = "#00d1a0";
+        setTimeout(()=> location.href="index.html", 1200);
+      }catch(err){
+        msg.textContent = "❌ Error al actualizar: " + err.message;
+        msg.style.color = "#ff6b6b";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -11,6 +11,8 @@ public class ApiResponse {
         this.status = status;
         this.message = message;
         this.timestamp = timestamp;
+
+        //POSIBLES MENSAJES A ERRORES
     }
 
     public static ApiResponse success(String message) {
@@ -21,7 +23,8 @@ public class ApiResponse {
         return new ApiResponse("error", message, OffsetDateTime.now().toString());
     }
 
-    // Getters
+    // GETTERS DE LAS RESPUESTAS DEL API
+
     public String getStatus() { return status; }
     public String getMessage() { return message; }
     public String getTimestamp() { return timestamp; }

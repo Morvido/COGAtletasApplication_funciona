@@ -13,6 +13,8 @@ public class PaymentResponse {
     private BigDecimal bonusAmount;
     private BigDecimal totalAmount;
 
+    //DE ESTA FORMA SE ESTARAN ALMACENANDO LOS DATOS PARA GUARDAR PAGOS
+
     public PaymentResponse(Long id, Long atletaId, String atletaNombre, int year, int month,
                            int trainingsCount, BigDecimal baseAmount, BigDecimal bonusAmount, BigDecimal totalAmount) {
         this.id = id;

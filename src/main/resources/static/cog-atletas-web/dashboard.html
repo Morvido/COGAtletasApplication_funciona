@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>COG Atletas - Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #0b1120;
+      color: #fff;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    aside {
+      width: 230px;
+      background: #111a2f;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 2px solid #1d2a45;
+    }
+    aside h2 { text-align: center; color: #007bff; }
+    nav button {
+      width: 100%;
+      background: none;
+      color: white;
+      border: none;
+      text-align: left;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: 0.3s;
+    }
+    nav button:hover, nav button.active { background: #007bff; }
+    main { flex: 1; padding: 20px; overflow-y: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: #121a2b;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #2b3b65;
+      text-align: left;
+    }
+    th { background: #1d2a45; }
+    .btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 2px;
+    }
+    .chart-container {
+      background: #121a2b;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    canvas { width: 100% !important; max-height: 350px; }
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    #modal .box {
+      background: #121a2b;
+      padding: 20px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 450px;
+    }
+    input, select {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #2b3b65;
+      background: #0f1730;
+      color: white;
+      width: 100%;
+    }
+    label { display: block; margin-top: 10px; }
+    .msg { margin-top: 10px; padding: 8px; border-radius: 6px; display:none; text-align:center; }
+    .ok { background: #2d6a4f; }
+    .err { background: #9b2226; }
+    .buscador {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .buscador input, .buscador select {
+      flex: 1;
+      min-width: 120px;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h2>🏅 COG Atletas</h2>
+      <nav>
+        <button id="btnAtletas" class="active">Atletas</button>
+        <button id="btnEntrenamientos">Entrenamientos</button>
+        <button id="btnPagos">Pagos</button>
+        <button id="btnEstadisticas">Estadísticas</button>
+      </nav>
+    </div>
+    <footer style="text-align:center;font-size:12px;color:#aaa;">v1.2 © 2025</footer>
+  </aside>
+
+  <main id="contenido">
+    <h1>🏃‍♂️ Atletas</h1>
+    <div id="msg" class="msg"></div>
+    <div id="vista"></div>
+  </main>
+
+  <div id="modal">
+    <div class="box">
+      <h3 id="modalTitulo">Formulario</h3>
+      <form id="modalForm"></form>
+      <div style="margin-top:15px;text-align:right">
+        <button class="btn" type="submit" form="modalForm">Guardar</button>
+        <button class="btn" style="background:#444" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const API = "http://localhost:8085/api/v1";
+const vista = document.getElementById("vista");
+const titulo = document.querySelector("main h1");
+const modal = document.getElementById("modal");
+const form = document.getElementById("modalForm");
+const msg = document.getElementById("msg");
+let idEdit = null;
+
+function showMsg(text, type){
+  msg.className = "msg "+type;
+  msg.textContent = text;
+  msg.style.display = "block";
+  setTimeout(()=> msg.style.display="none", 2500);
+}
+function abrirModal(tituloTxt){
+  document.getElementById("modalTitulo").textContent = tituloTxt;
+  modal.style.display = "flex";
+}
+function cerrarModal(){ modal.style.display = "none"; form.innerHTML = ""; }
+
+// ======== ATLETAS ==========
+async function cargarAtletas(filtro="") {
+  titulo.textContent = "🏃‍♂️ Atletas";
+  const res = await fetch(`${API}/atletas`);
+  let data = await res.json();
+  if(filtro) {
+    const f = filtro.toLowerCase();
+    data = data.filter(a => a.nombreCompleto.toLowerCase().includes(f) || a.disciplina?.toLowerCase().includes(f));
+  }
+  vista.innerHTML = `
+    <div class="buscador">
+      <input id="buscarAtleta" placeholder="Buscar por nombre o disciplina" oninput="cargarAtletas(this.value)">
+      <button class="btn" onclick="nuevoAtleta()">➕ Nuevo</button>
+      <button class="btn" onclick="exportarCSV('atletas')">📄 CSV</button>
+    </div>
+    <table>
+      <thead><tr><th>Nombre</th><th>Edad</th><th>Disciplina</th><th>Acciones</th></tr></thead>
+      <tbody>
+        ${data.map(a => `
+          <tr>
+            <td>${a.nombreCompleto}</td>
+            <td>${a.edad}</td>
+            <td>${a.disciplina || "-"}</td>
+            <td>
+              <button class="btn" onclick="editarAtleta(${a.id})">✏️</button>
+              <button class="btn" style="background:#c1121f" onclick="eliminarAtleta(${a.id})">🗑</button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>`;
+}
+function nuevoAtleta(){
+  abrirModal("➕ Nuevo Atleta");
+  form.innerHTML = `
+    <label>Nombre Completo</label><input id="nombreCompleto" required />
+    <label>Edad</label><input id="edad" type="number" required />
+    <label>Disciplina</label><input id="disciplina" required />
+  `;
+  form.onsubmit = async e=>{
+    e.preventDefault();
+    const data = { nombreCompleto: nombreCompleto.value, edad: edad.value, disciplina: disciplina.value };
+    await fetch(`${API}/atletas`,{ method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data) });
+    showMsg("✅ Atleta creado","ok"); cerrarModal(); cargarAtletas();
+  };
+}
+
+// ====== ENTRENAMIENTOS ======
+async function cargarEntrenamientos(filtro="") {
+  titulo.textContent = "🏋️‍♀️ Entrenamientos";
+  const res = await fetch(`${API}/entrenamientos`);
+  let data = await res.json();
+  if(filtro){ const f = filtro.toLowerCase(); data = data.filter(e => e.tipo.toLowerCase().includes(f)); }
+  vista.innerHTML = `
+    <div class="buscador">
+      <input id="buscarEntr" placeholder="Buscar entrenamiento" oninput="cargarEntrenamientos(this.value)">
+      <button class="btn" onclick="nuevoEntr()">➕ Nuevo</button>
+      <button class="btn" onclick="exportarCSV('entrenamientos')">📄 CSV</button>
+    </div>
+    <table>
+      <thead><tr><th>Atleta</th><th>Fecha</th><th>Tipo</th><th>Duración</th><th>Métrica</th><th>Resultado</th></tr></thead>
+      <tbody>
+        ${data.map(e => `
+          <tr>
+            <td>${e.atletaNombre || ("ID "+e.atletaId)}</td>
+            <td>${e.fecha}</td>
+            <td>${e.tipo}</td>
+            <td>${e.duracion}</td>
+            <td>${e.metrica}</td>
+            <td>${e.resultado}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>`;
+}
+
+// ====== PAGOS ======
+async function cargarPagos(filtro="") {
+  titulo.textContent = "💰 Pagos";
+  const res = await fetch(`${API}/pagos`);
+  let data = await res.json();
+  if(filtro){
+    const f = filtro.toLowerCase();
+    data = data.filter(p => p.atletaNombre?.toLowerCase().includes(f) || p.concepto?.toLowerCase().includes(f));
+  }
+  const total = data.reduce((sum,p)=> sum + (p.monto || 0), 0);
+  vista.innerHTML = `
+    <div class="buscador">
+      <input id="buscarPago" placeholder="Buscar por atleta o concepto" oninput="cargarPagos(this.value)">
+      <button class="btn" onclick="nuevoPago()">➕ Nuevo Pago</button>
+      <button class="btn" onclick="exportarCSV('pagos')">📄 CSV</button>
+      <span style="margin-left:auto;">💵 Total: Q${total.toFixed(2)}</span>
+    </div>
+    <table>
+      <thead><tr><th>Atleta</th><th>Fecha</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead>
+      <tbody>
+        ${data.map(p => `
+          <tr>
+            <td>${p.atletaNombre || ("ID "+p.atletaId)}</td>
+            <td>${p.fecha}</td>
+            <td>${p.concepto}</td>
+            <td>Q${p.monto.toFixed(2)}</td>
+            <td>${p.estado || "Pendiente"}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>`;
+}
+
+async function nuevoPago(){
+  abrirModal("➕ Nuevo Pago");
+  const atletas = await fetch(`${API}/atletas`).then(r=>r.json());
+  form.innerHTML = `
+    <label>Atleta</label>
+    <select id="atletaId">${atletas.map(a=>`<option value="${a.id}">${a.nombreCompleto}</option>`).join("")}</select>
+    <label>Fecha</label><input id="fecha" type="date" required />
+    <label>Concepto</label><input id="concepto" required />
+    <label>Monto (Q)</label><input id="monto" type="number" step="0.01" required />
+    <label>Estado</label>
+    <select id="estado"><option>Pagado</option><option>Pendiente</option></select>
+  `;
+  form.onsubmit = async e=>{
+    e.preventDefault();
+    const data = { atletaId: atletaId.value, fecha: fecha.value, concepto: concepto.value, monto: parseFloat(monto.value), estado: estado.value };
+    await fetch(`${API}/pagos`,{ method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data) });
+    showMsg("✅ Pago registrado","ok"); cerrarModal(); cargarPagos();
+  };
+}
+
+// ====== ESTADÍSTICAS ======
+async function cargarEstadisticas() {
+  titulo.textContent = "📊 Estadísticas";
+  vista.innerHTML = `
+    <div class="chart-container">
+      <h3>Rendimiento por Disciplina</h3>
+      <canvas id="chartDisc"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>Nacional vs Internacional</h3>
+      <canvas id="chartUbic"></canvas>
+    </div>`;
+  const resDisc = await fetch(`${API}/estadisticas/disciplinas`);
+  const disc = await resDisc.json();
+  new Chart(document.getElementById("chartDisc"), {
+    type: "bar",
+    data: { labels: disc.map(d=>d.disciplina), datasets: [{ data: disc.map(d=>d.promedio), backgroundColor:"#007bff" }] }
+  });
+  const resUbic = await fetch(`${API}/estadisticas/ubicacion`);
+  const ubic = await resUbic.json();
+  new Chart(document.getElementById("chartUbic"), {
+    type: "pie",
+    data: { labels:["Nacional","Internacional"], datasets:[{ data:[ubic.nacional||0, ubic.internacional||0], backgroundColor:["#00b4d8","#f72585"] }] }
+  });
+}
+
+// ====== EXPORTACIÓN ======
+async function exportarCSV(tipo){
+  const url = `${API}/estadisticas/export/${tipo}.csv`;
+  const a = document.createElement("a");
+  a.href = url; a.download = `${tipo}.csv`; a.click();
+}
+
+// ====== NAV ======
+document.getElementById("btnAtletas").onclick = ()=>activar("btnAtletas", cargarAtletas);
+document.getElementById("btnEntrenamientos").onclick = ()=>activar("btnEntrenamientos", cargarEntrenamientos);
+document.getElementById("btnPagos").onclick = ()=>activar("btnPagos", cargarPagos);
+document.getElementById("btnEstadisticas").onclick = ()=>activar("btnEstadisticas", cargarEstadisticas);
+
+function activar(id, fn){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  fn();
+}
+cargarAtletas();
+</script>
+</body>
+</html>

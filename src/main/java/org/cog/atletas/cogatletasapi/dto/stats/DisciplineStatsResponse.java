@@ -7,6 +7,9 @@ public class DisciplineStatsResponse {
     private Double mejorMarcaMayor;
     private Double mejorMarcaMenor;
 
+
+    //SE QUEDA EL RESPONSE DE LAS DISCIPLINAS  SEGUN LOS DATOS QUE SE ALMACENAN
+
     public DisciplineStatsResponse(String disciplina, long entrenamientos, Double promedioValorNumerico,
                                    Double mejorMarcaMayor, Double mejorMarcaMenor) {
         this.disciplina = disciplina;

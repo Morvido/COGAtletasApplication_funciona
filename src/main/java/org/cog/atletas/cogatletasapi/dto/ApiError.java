@@ -16,7 +16,7 @@ public class ApiError {
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private LocalDateTime timestamp;
 
-    private List<String> details; // opcional: lista de campos con errores
+    private List<String> details; // ESTA ES UN AOPCION PARA LOS ERRORES DEL API
 
     public ApiError(HttpStatus status, String message, String path, List<String> details) {
         this.status = status.value();
@@ -27,7 +27,7 @@ public class ApiError {
         this.timestamp = LocalDateTime.now();
     }
 
-    // Getters
+    // GETTERS QUE MANEJARA LA ESTRUCTURA
     public int getStatus() { return status; }
     public String getError() { return error; }
     public String getMessage() { return message; }

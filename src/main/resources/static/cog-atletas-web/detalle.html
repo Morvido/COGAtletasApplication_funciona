@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Detalle de Atleta | COG</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#121a2b;
+      --borde:#223053;
+      --txt:#eaf0ff;
+      --muted:#a8b3cf;
+      --ok:#00d1a0;
+      --warn:#ffd500;
+      --err:#ff6b6b;
+      --primary:#2f6bf1;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Arial,sans-serif;padding:30px}
+    .wrap{max-width:900px;margin:0 auto}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    header a{color:#9eb6ff;text-decoration:none}
+    h1{margin:0 0 8px}
+    .msg{margin:8px 0 16px;font-weight:700}
+    .card{
+      background:var(--panel);
+      border:1px solid var(--borde);
+      border-radius:12px;
+      padding:20px;
+      box-shadow:0 2px 6px rgba(0,0,0,.3);
+    }
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .item{padding:12px;border:1px dashed #26345a;border-radius:10px;background:#0f1730}
+    .item h4{margin:0 0 6px;color:var(--muted);font-weight:600}
+    .val{font-size:1.05rem}
+    .acciones{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+    button, .btn{
+      display:inline-block;
+      border:none;
+      background:var(--primary);
+      color:#fff;
+      padding:10px 16px;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .btn-sec{background:#555}
+    .btn-danger{background:#db3a3a}
+    .pill{
+      display:inline-block;padding:4px 10px;border-radius:999px;
+      border:1px solid #334977;background:#0e172d;color:#cfe1ff;font-size:.85rem
+    }
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .small{font-size:.92rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="index.html">← Volver al listado</a>
+    </header>
+
+    <h1>👤 Detalle de Atleta</h1>
+    <div id="msg" class="msg"></div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="pill" id="idPill">ID: —</div>
+          <div class="small" id="fechaPill">Fecha de ingreso: —</div>
+        </div>
+        <div class="acciones">
+          <a id="editarBtn" class="btn" href="#">Editar</a>
+          <button id="eliminarBtn" class="btn btn-danger">Eliminar</button>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <div class="item">
+          <h4>Nombre completo</h4>
+          <div class="val" id="nombre"></div>
+        </div>
+        <div class="item">
+          <h4>Edad</h4>
+          <div class="val" id="edad"></div>
+        </div>
+        <div class="item">
+          <h4>Disciplina</h4>
+          <div class="val" id="disciplina"></div>
+        </div>
+        <div class="item">
+          <h4>Departamento</h4>
+          <div class="val" id="departamento"></div>
+        </div>
+        <div class="item">
+          <h4>Nacionalidad</h4>
+          <div class="val" id="nacionalidad"></div>
+        </div>
+        <div class="item">
+          <h4>Fecha de ingreso</h4>
+          <div class="val" id="fechaIngreso"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📊 Panel de entrenamientos -->
+    <h2 style="margin-top:30px;display:flex;justify-content:space-between;align-items:center">
+      🏋️‍♂️ Entrenamientos Recientes
+      <button id="nuevoEntrBtn" class="btn">➕ Nuevo Entrenamiento</button>
+    </h2>
+    <div class="card" id="entrenamientos">
+      <div id="loadingEntr" class="msg">Cargando entrenamientos...</div>
+      <table id="tablaEntr" style="width:100%;border-collapse:collapse;display:none;margin-top:10px">
+        <thead>
+          <tr style="text-align:left;background:#18233a">
+            <th style="padding:8px">Fecha</th>
+            <th style="padding:8px">Tipo</th>
+            <th style="padding:8px">Duración</th>
+            <th style="padding:8px">Métrica</th>
+            <th style="padding:8px">Resultado</th>
+            <th style="padding:8px">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="bodyEntr" style="background:#0f1730"></tbody>
+      </table>
+    </div>
+
+    <div class="acciones" style="margin-top:18px">
+      <a class="btn-sec btn" href="index.html">Volver</a>
+    </div>
+  </div>
+
+  <!-- 🧾 Modal para nuevo o editar entrenamiento -->
+  <div id="modal" style="
+    display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:1000;">
+    <div style="
+      background:#121a2b;border-radius:12px;padding:20px;width:90%;max-width:400px;
+      box-shadow:0 3px 12px rgba(0,0,0,.5)">
+      <h3 style="margin-top:0">Entrenamiento</h3>
+      <form id="formEntr" style="display:flex;flex-direction:column;gap:10px">
+        <input type="date" id="fecha" required placeholder="Fecha" />
+        <input type="text" id="tipo" required placeholder="Tipo" />
+        <input type="text" id="duracion" placeholder="Duración (minutos)" />
+        <input type="text" id="metrica" placeholder="Métrica" />
+        <input type="text" id="resultado" placeholder="Resultado" />
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button type="submit" class="btn">Guardar</button>
+          <button type="button" id="cerrarModal" class="btn-sec btn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:8085/api/v1/atletas";
+    const msg = document.getElementById("msg");
+    const params = new URLSearchParams(location.search);
+    const atletaId = params.get("id");
+    let editandoId = null;
+
+    if(!atletaId){
+      msg.textContent = "❌ No se especificó un atleta (?id=)";
+      msg.style.color = "var(--err)";
+    } else {
+      cargar(atletaId);
+    }
+
+    async function cargar(id){
+      setMsg("Cargando...", "warn");
+      try{
+        const res = await fetch(`${API}/${id}`);
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        const a = await res.json();
+        pintar(a);
+        setMsg("", null);
+      }catch(e){
+        console.error(e);
+        setMsg("❌ Error al cargar: " + e.message, "err");
+      }
+    }
+
+    function pintar(a){
+      document.getElementById("idPill").textContent = "ID: " + (a.id ?? "—");
+      document.getElementById("fechaPill").textContent = "Fecha de ingreso: " + (a.fechaIngreso ?? "—");
+
+      document.getElementById("nombre").textContent = a.nombreCompleto ?? "—";
+      document.getElementById("edad").textContent = a.edad ?? "—";
+      document.getElementById("disciplina").textContent = a.disciplina ?? "—";
+      document.getElementById("departamento").textContent = a.departamento ?? "—";
+      document.getElementById("nacionalidad").textContent = a.nacionalidad ?? "—";
+      document.getElementById("fechaIngreso").textContent = a.fechaIngreso ?? "—";
+
+      document.getElementById("editarBtn").href = `editar.html?id=${a.id}`;
+      document.getElementById("eliminarBtn").onclick = () => eliminar(a.id, a.nombreCompleto);
+
+      cargarEntrenamientos(a.id);
+    }
+
+    async function eliminar(id, nombre){
+      const ok = confirm(`¿Eliminar al atleta "${nombre}" (ID ${id})?`);
+      if(!ok) return;
+      try{
+        const res = await fetch(`${API}/${id}`, { method: "DELETE" });
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        setMsg("✅ Atleta eliminado", "ok");
+        setTimeout(()=> location.href = "index.html", 1000);
+      }catch(e){
+        console.error(e);
+        setMsg("❌ Error al eliminar: " + e.message, "err");
+      }
+    }
+
+    function setMsg(text, type){
+      msg.textContent = text || "";
+      if(!type){ msg.style.color = ""; return; }
+      msg.style.color = type === "ok" ? "var(--ok)" :
+                        type === "warn" ? "var(--warn)" : "var(--err)";
+    }
+
+    // 🏋️‍♂️ Entrenamientos recientes
+    async function cargarEntrenamientos(atletaId){
+      const msgE = document.getElementById("loadingEntr");
+      const tabla = document.getElementById("tablaEntr");
+      const body = document.getElementById("bodyEntr");
+
+      msgE.textContent = "Cargando entrenamientos...";
+      msgE.style.color = "var(--warn)";
+
+      try{
+        const res = await fetch(`http://localhost:8085/api/v1/entrenamientos/atleta/${atletaId}`);
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        const lista = await res.json();
+
+        if(!lista || lista.length === 0){
+          msgE.textContent = "⚠️ Este atleta no tiene entrenamientos registrados.";
+          msgE.style.color = "var(--warn)";
+          tabla.style.display = "none";
+          return;
+        }
+
+        msgE.style.display = "none";
+        tabla.style.display = "table";
+        body.innerHTML = lista.map(e => `
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid #223053">${e.fecha ?? "—"}</td>
+            <td style="padding:8px;border-bottom:1px solid #223053">${e.tipo ?? "—"}</td>
+            <td style="padding:8px;border-bottom:1px solid #223053">${e.duracion ?? "—"}</td>
+            <td style="padding:8px;border-bottom:1px solid #223053">${e.metrica ?? "—"}</td>
+            <td style="padding:8px;border-bottom:1px solid #223053">${e.resultado ?? "—"}</td>
+            <td style="padding:8px;border-bottom:1px solid #223053">
+              <button class="btn-sec" onclick="editarEntrenamiento(${e.id})">✏️</button>
+              <button class="btn-danger" onclick="eliminarEntrenamiento(${e.id})">🗑️</button>
+            </td>
+          </tr>
+        `).join("");
+      }catch(e){
+        console.error(e);
+        msgE.textContent = "❌ Error al cargar entrenamientos: " + e.message;
+        msgE.style.color = "var(--err)";
+      }
+    }
+
+    // ➕ Modal entrenamiento
+    const modal = document.getElementById("modal");
+    const form = document.getElementById("formEntr");
+    const btnNuevo = document.getElementById("nuevoEntrBtn");
+    const cerrarModal = document.getElementById("cerrarModal");
+
+    btnNuevo.onclick = () => { editandoId = null; modal.style.display = "flex"; };
+    cerrarModal.onclick = () => modal.style.display = "none";
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = {
+        atletaId: atletaId,
+        fecha: document.getElementById("fecha").value,
+        tipo: document.getElementById("tipo").value,
+        duracion: document.getElementById("duracion").value,
+        metrica: document.getElementById("metrica").value,
+        resultado: document.getElementById("resultado").value
+      };
+
+      const metodo = editandoId ? "PUT" : "POST";
+      const url = editandoId
+        ? `http://localhost:8085/api/v1/entrenamientos/${editandoId}`
+        : "http://localhost:8085/api/v1/entrenamientos";
+
+      try {
+        const res = await fetch(url, {
+          method: metodo,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        modal.style.display = "none";
+        setMsg(editandoId ? "✅ Entrenamiento actualizado" : "✅ Entrenamiento agregado", "ok");
+        editandoId = null;
+        form.reset();
+        await cargarEntrenamientos(atletaId);
+      } catch (err) {
+        console.error(err);
+        setMsg("❌ Error al guardar: " + err.message, "err");
+      }
+    };
+
+    function editarEntrenamiento(id) {
+      editandoId = id;
+      const fila = Array.from(document.querySelectorAll("#bodyEntr tr"))
+        .find(tr => tr.querySelector("button.btn-sec").onclick.toString().includes(`(${id})`));
+      if (!fila) return;
+      const c = fila.querySelectorAll("td");
+      document.getElementById("fecha").value = c[0].innerText.trim();
+      document.getElementById("tipo").value = c[1].innerText.trim();
+      document.getElementById("duracion").value = c[2].innerText.trim();
+      document.getElementById("metrica").value = c[3].innerText.trim();
+      document.getElementById("resultado").value = c[4].innerText.trim();
+      modal.style.display = "flex";
+    }
+
+    async function eliminarEntrenamiento(id) {
+      if (!confirm("¿Eliminar este entrenamiento?")) return;
+      try {
+        const res = await fetch(`http://localhost:8085/api/v1/entrenamientos/${id}`, {
+          method: "DELETE"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setMsg("✅ Entrenamiento eliminado", "ok");
+        await cargarEntrenamientos(atletaId);
+      } catch (err) {
+        console.error(err);
+        setMsg("❌ Error al eliminar: " + err.message, "err");
+      }
+    }
+  </script>
+</body>
+</html>

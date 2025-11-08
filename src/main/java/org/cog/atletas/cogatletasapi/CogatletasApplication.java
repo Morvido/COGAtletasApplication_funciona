@@ -12,16 +12,8 @@ public class CogatletasApplication {
 
 }
 
-// package org.cog.atletas.cogatletasapi;
-//
-// import org.junit.jupiter.api.Test;
-// import org.springframework.boot.test.context.SpringBootTest;
-//
-// @SpringBootTest
-// class CogAtletasApplicationTests {
-//
-//     @Test
-//     void contextLoads() {
-//     }
-//
-// }
+// ESTE ES EL PAQUETE PRINCIPAL DEL PROYECTO EL MAIN
+// DONDE SE EJECUTARA EL CODIGO
+
+//PROYECTO CON CONEXION A MARIADB Y USA EL PUERTO 8085
+// SINO SE USA MARIADB ESTE PROYECTO NO FUNCIONA

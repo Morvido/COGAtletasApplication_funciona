@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Entrenamientos - COG Atletas</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0c1220; color:#fff; margin:0; padding:20px; }
+    h2 { margin: 10px 0; }
+    table { width:100%; border-collapse:collapse; margin-top:15px; background:#121a2b; border-radius:10px; overflow:hidden; }
+    th, td { padding:10px; text-align:left; border-bottom:1px solid #2b3b65; }
+    th { background:#1d2a45; }
+    tr:hover { background:#1a2542; }
+    .btn { background:#007bff; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+    .btn-sec { background:#2b3b65; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+    .msg { margin-top:10px; padding:10px; border-radius:6px; display:none; }
+    .ok { background:#2d6a4f; }
+    .err { background:#9b2226; }
+    #modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.7); justify-content:center; align-items:center; z-index:1000; }
+    #modal .box { background:#121a2b; padding:20px; border-radius:12px; width:90%; max-width:400px; }
+    input, select { padding:8px; border-radius:6px; border:1px solid #2b3b65; background:#0f1730; color:white; }
+    #pagination { margin-top:15px; display:flex; justify-content:center; gap:10px; }
+  </style>
+</head>
+<body>
+
+  <h1>🏋️‍♂️ Entrenamientos</h1>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+    <select id="filtroAtleta" style="min-width:180px"><option value="">— Selecciona un atleta —</option></select>
+    <input type="text" id="filtroTipo" placeholder="Tipo de entrenamiento" />
+    <input type="date" id="filtroDesde" />
+    <input type="date" id="filtroHasta" />
+    <button class="btn" id="btnBuscar">🔍 Buscar</button>
+    <button class="btn-sec" id="btnLimpiar">Limpiar</button>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
+    <h2>Listado</h2>
+    <button class="btn" id="nuevoEntrBtn">➕ Nuevo Entrenamiento</button>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Atleta</th>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Duración</th>
+        <th>Métrica</th>
+        <th>Resultado</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div id="pagination">
+    <button class="btn-sec" id="prevBtn">⬅ Anterior</button>
+    <span id="pageInfo"></span>
+    <button class="btn-sec" id="nextBtn">Siguiente ➡</button>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal">
+    <div class="box">
+      <h3>Registrar Entrenamiento</h3>
+      <form id="formEntr" style="display:flex;flex-direction:column;gap:10px">
+        <label>Atleta</label>
+        <select id="atletaNuevo"></select>
+        <label>Fecha</label><input type="date" id="fecha" required />
+        <label>Tipo</label><input type="text" id="tipo" required />
+        <label>Duración (min)</label><input type="number" id="duracion" />
+        <label>Métrica</label><input type="text" id="metrica" />
+        <label>Resultado</label><input type="text" id="resultado" />
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button type="submit" class="btn">Guardar</button>
+          <button type="button" id="cerrarModal" class="btn-sec">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+const API_BASE = "http://localhost:8085/api/v1";
+let pagina = 0;
+const TAM_PAGINA = 8;
+let entrenamientos = [];
+
+function setMsg(msg, type){
+  const m = document.getElementById("msg");
+  m.className = "msg " + type;
+  m.textContent = msg;
+  m.style.display = "block";
+  setTimeout(()=>m.style.display="none", 3000);
+}
+
+async function cargarAtletas() {
+  const res = await fetch(`${API_BASE}/atletas`);
+  const lista = await res.json();
+  const sel1 = document.getElementById("filtroAtleta");
+  const sel2 = document.getElementById("atletaNuevo");
+  sel1.innerHTML = '<option value="">— Selecciona un atleta —</option>';
+  sel2.innerHTML = '<option value="">— Selecciona un atleta —</option>';
+  lista.forEach(a=>{
+    const opt1 = document.createElement("option");
+    opt1.value = a.id;
+    opt1.textContent = a.nombreCompleto;
+    sel1.appendChild(opt1);
+    const opt2 = opt1.cloneNode(true);
+    sel2.appendChild(opt2);
+  });
+}
+
+async function cargar() {
+  let url = `${API_BASE}/entrenamientos`;
+  const atleta = document.getElementById("filtroAtleta").value;
+  const tipo = document.getElementById("filtroTipo").value.trim();
+  const desde = document.getElementById("filtroDesde").value;
+  const hasta = document.getElementById("filtroHasta").value;
+  const params = new URLSearchParams();
+  if(atleta) params.append("atletaId", atleta);
+  if(tipo) params.append("tipo", tipo);
+  if(desde) params.append("desde", desde);
+  if(hasta) params.append("hasta", hasta);
+  if([...params].length) url += "?" + params.toString();
+
+  const res = await fetch(url);
+  entrenamientos = await res.json();
+  entrenamientos.sort((a,b)=> new Date(b.fecha) - new Date(a.fecha));
+  render();
+}
+
+function render(){
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  const inicio = pagina * TAM_PAGINA;
+  const subset = entrenamientos.slice(inicio, inicio + TAM_PAGINA);
+  subset.forEach(e=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${e.atletaNombre || ("ID " + e.atletaId)}</td>
+      <td>${e.fecha || "-"}</td>
+      <td>${e.tipo || "-"}</td>
+      <td>${e.duracion || "-"}</td>
+      <td>${e.metrica || "-"}</td>
+      <td>${e.resultado || "-"}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById("pageInfo").textContent = 
+    `Página ${pagina+1} de ${Math.ceil(entrenamientos.length / TAM_PAGINA)}`;
+}
+
+document.getElementById("btnBuscar").onclick = ()=>{ pagina=0; cargar(); };
+document.getElementById("btnLimpiar").onclick = ()=>{
+  ["filtroAtleta","filtroTipo","filtroDesde","filtroHasta"].forEach(id=>document.getElementById(id).value="");
+  pagina=0; cargar();
+};
+document.getElementById("prevBtn").onclick = ()=>{ if(pagina>0){ pagina--; render(); } };
+document.getElementById("nextBtn").onclick = ()=>{ if((pagina+1)*TAM_PAGINA<entrenamientos.length){ pagina++; render(); } };
+
+// Modal Nuevo Entrenamiento
+const modal = document.getElementById("modal");
+document.getElementById("nuevoEntrBtn").onclick = ()=> modal.style.display="flex";
+document.getElementById("cerrarModal").onclick = ()=> modal.style.display="none";
+
+document.getElementById("formEntr").onsubmit = async (e)=>{
+  e.preventDefault();
+  const data = {
+    atletaId: document.getElementById("atletaNuevo").value,
+    fecha: document.getElementById("fecha").value,
+    tipo: document.getElementById("tipo").value,
+    duracion: document.getElementById("duracion").value,
+    metrica: document.getElementById("metrica").value,
+    resultado: document.getElementById("resultado").value
+  };
+  try {
+    const res = await fetch(`${API_BASE}/entrenamientos`, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(data)
+    });
+    if(!res.ok) throw new Error("Error " + res.status);
+    setMsg("✅ Entrenamiento agregado correctamente","ok");
+    modal.style.display="none";
+    e.target.reset();
+    cargar();
+  } catch(err){
+    console.error(err);
+    setMsg("❌ Error al guardar","err");
+  }
+};
+
+cargarAtletas();
+cargar();
+</script>
+</body>
+</html>

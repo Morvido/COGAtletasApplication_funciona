@@ -13,7 +13,7 @@ public class TrainingResponse {
     private Long atletaId;
     private String atletaNombre;
 
-    // Constructor NUEVO (9 params) -> usado por DataExchangeServiceImpl y futuros usos
+    // CONTRUCTOR QUE UTILIZALOSD ATOS PARA EL RESPONSE
     public TrainingResponse(Long id, LocalDate fecha, String tipo, String valorRendimiento,
                             Double valorNumerico, String ubicacion, String pais,
                             Long atletaId, String atletaNombre) {
@@ -28,13 +28,14 @@ public class TrainingResponse {
         this.atletaNombre = atletaNombre;
     }
 
-    // Constructor ANTIGUO (8 params) -> compatibilidad con código previo
+    // CONSTRUCTOR DE RESPANDO POR ERRORES DE EJECUCION
+
     public TrainingResponse(Long id, LocalDate fecha, String tipo, String valorRendimiento,
                             String ubicacion, String pais, Long atletaId, String atletaNombre) {
         this(id, fecha, tipo, valorRendimiento, null, ubicacion, pais, atletaId, atletaNombre);
     }
 
-    // Getters
+    // GETTERS
     public Long getId() { return id; }
     public LocalDate getFecha() { return fecha; }
     public String getTipo() { return tipo; }

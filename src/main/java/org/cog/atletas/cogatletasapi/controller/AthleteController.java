@@ -20,33 +20,33 @@ public class AthleteController {
         this.athleteService = athleteService;
     }
 
-    // 🧩 Crear un atleta
+    // ACA SE CREA EL ATLETA Y SE CONECTA AL SERVICIO
     @PostMapping
     public ResponseEntity<AthleteResponse> crear(@RequestBody AthleteRequest request) {
         AthleteResponse response = athleteService.crear(request);
         return ResponseEntity.ok(response);
     }
 
-    // 🧩 Listar todos los atletas
+    // UNA LISTA PARA MOSTRAR A TODOS LOS ATLETAS CREADOS
     @GetMapping
     public ResponseEntity<List<AthleteResponse>> listar() {
         return ResponseEntity.ok(athleteService.listar());
     }
 
-    // 🧩 Obtener un atleta por ID
+    // ESTA ES UNA OPCION QUE PEDIA EL PROYECTO ERA LA BUSQUEDA DE ATLETAS POR ID
     @GetMapping("/{id}")
     public ResponseEntity<AthleteResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(athleteService.obtenerPorId(id));
     }
 
-    // 🧩 Actualizar un atleta existente
+    // UNA FORMA PARA BUSCAR A LOS ATLETAS POR ID
     @PutMapping("/{id}")
     public ResponseEntity<AthleteResponse> actualizar(@PathVariable Long id,
                                                       @RequestBody AthleteRequest request) {
         return ResponseEntity.ok(athleteService.actualizar(id, request));
     }
 
-    // 🧩 Eliminar un atleta
+    // OTRA FUNCION NUEVA, ELIMINAR A LOS ATLETAS, ESTA VEZ POR ID
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> eliminar(@PathVariable Long id) {
         athleteService.eliminar(id);

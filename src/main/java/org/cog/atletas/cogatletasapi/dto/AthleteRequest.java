@@ -5,6 +5,8 @@ import java.time.LocalDate;
 
 public class AthleteRequest {
 
+    //MENSAJES PARA LOS DATOS OBLIGATORIOS EN LOS FORMULARIOS
+
     @NotBlank(message = "El nombre completo es obligatorio")
     private String nombreCompleto;
 
@@ -23,7 +25,7 @@ public class AthleteRequest {
     @NotNull(message = "La fecha de ingreso es obligatoria")
     private LocalDate fechaIngreso;
 
-    // Getters y Setters
+    // GTTERS Y SETTERS DE LAS DISCIPINAS Y ATLETAS DATOS
     public String getNombreCompleto() { return nombreCompleto; }
     public void setNombreCompleto(String nombreCompleto) { this.nombreCompleto = nombreCompleto; }
 

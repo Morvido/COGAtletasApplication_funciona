@@ -25,7 +25,7 @@ public class DataExchangeController {
         this.svc = svc;
     }
 
-    // --------- EXPORT JSON ---------
+    //EMPEZAMOS LA EXPORTACION A JSON
 
     @GetMapping("/export/athletes.json")
     public ResponseEntity<List<AthleteRequest>> exportAthletesJson() {
@@ -42,7 +42,7 @@ public class DataExchangeController {
         return ResponseEntity.ok(svc.exportTrainingsAsJson(athleteId, ym));
     }
 
-    // --------- EXPORT CSV ---------
+    // EXPORTACION A CSV
 
     @GetMapping(value = "/export/athletes.csv", produces = "text/csv")
     public ResponseEntity<byte[]> exportAthletesCsv() {
@@ -61,7 +61,7 @@ public class DataExchangeController {
         return asCsv("trainings.csv", csv);
     }
 
-    // --------- IMPORT JSON ---------
+    // ESTA SERA LA IMPORTACION JSON
 
     @PostMapping("/import/athletes.json")
     public ResponseEntity<String> importAthletesJson(@Valid @RequestBody List<AthleteRequest> atletas) {
@@ -75,7 +75,7 @@ public class DataExchangeController {
         return ResponseEntity.ok("Entrenamientos importados: " + ok);
     }
 
-    // --------- IMPORT CSV ---------
+    // IMPORTACION CSV
 
     @PostMapping(value = "/import/athletes.csv", consumes = "text/csv")
     public ResponseEntity<String> importAthletesCsv(@RequestBody String csv) {
@@ -89,7 +89,7 @@ public class DataExchangeController {
         return ResponseEntity.ok("Entrenamientos importados: " + ok);
     }
 
-    // helper
+    // PUNTO DE AYUDA DESCRIPCION DEL ARCHIVO
     private ResponseEntity<byte[]> asCsv(String filename, String data) {
         byte[] bytes = data.getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()

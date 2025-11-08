@@ -18,7 +18,7 @@ public class Athlete {
     private String nacionalidad;
     private LocalDate fechaIngreso;
 
-    // Getters y Setters
+    // GETTERS Y SETTERS DE ATLETAS
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

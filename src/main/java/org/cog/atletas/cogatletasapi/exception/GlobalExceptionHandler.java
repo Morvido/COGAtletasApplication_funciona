@@ -17,7 +17,9 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // 400 - JSON mal formado, enums inválidos, fechas invalidas, etc.
+    // MENSAJE PARA ERROR 400 DE JSON
+    //ASI IDENTIFICO POSIBLES ERRORES
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleJsonParse(HttpMessageNotReadableException ex, HttpServletRequest req) {
         ApiError body = new ApiError(
@@ -29,7 +31,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // 400 - Validaciones @Valid en @RequestBody
+    // ALGUNAS VALIDACIONES PARA EL REQUEST
+    // Y MENSAJE DE ERROR POR MALA RESPUESTA O ERROR DEL API
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest req) {
         List<String> details = ex.getBindingResult()
@@ -47,7 +51,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // 400 - Validaciones en @RequestParam / @PathVariable con @Validated
+    // ERRORES POR VALIDACIONES MALAS O PARAMETROS INVALIDOS
+
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiError> handleConstraint(ConstraintViolationException ex, HttpServletRequest req) {
         List<String> details = ex.getConstraintViolations().stream()
@@ -63,7 +68,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // 404 - Recurso no encontrado (usado en tus services con NoSuchElementException)
+    // RECURSOS NO ENCONTRADOS DEL API O MAL IMPLEMENTADOS
+
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<ApiError> handleNotFound(NoSuchElementException ex, HttpServletRequest req) {
         ApiError body = new ApiError(
@@ -75,7 +81,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
-    // 409 - Violaciones de unicidad/foreign key, etc.
+    // ERRORES DE CONFLICTOS DE DATOS, DUPICADOS O SIMILARES DATOS
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
         ApiError body = new ApiError(
@@ -87,7 +93,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
-    // 400 - Errores de negocio o argumentos inválidos
+    // ARGUMENTOS INVALIDOS
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest req) {
         ApiError body = new ApiError(
@@ -99,7 +105,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // 500 - Fallback
+    // ERROR 500 ALGUNE ERROR INESPERADO Y DESCRIPCIÓN PARA SOLUCIONAR
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex, HttpServletRequest req) {
         ApiError body = new ApiError(

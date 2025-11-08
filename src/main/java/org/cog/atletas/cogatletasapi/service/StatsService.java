@@ -9,3 +9,5 @@ public interface StatsService {
     EvolucionResponse evolucion(Long atletaId);
     ComparacionUbicacionResponse comparacionUbicacion(Long atletaId);
 }
+
+// LAS IMPLEMENTACIONES DE ESTADISTICAS DE LOS ATLETAS

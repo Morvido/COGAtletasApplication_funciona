@@ -12,3 +12,5 @@ public interface AthleteService {
     AthleteResponse actualizar(Long id, AthleteRequest request);
     void eliminar(Long id);
 }
+
+// LAS IMPLEMENTACIONES DE LOS ATLETAS

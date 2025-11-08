@@ -7,3 +7,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface AthleteRepository extends JpaRepository<Athlete, Long> {
 }
+
+// IMPORTACIONES PARA ATLETAS Y SU USO EN REPOSITORIO

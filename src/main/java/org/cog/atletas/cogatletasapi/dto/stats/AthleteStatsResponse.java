@@ -5,7 +5,7 @@ public class AthleteStatsResponse {
     private String atletaNombre;
     private String disciplina;
     private long totalEntrenamientos;
-    private Double promedioValorNumerico; // null si no hay valores
+    private Double promedioValorNumerico; // NO DARA UN NULL SINO ENCUENTRA VALORES
     private Double mejorMarcaMayor;
     private Double mejorMarcaMenor;
 

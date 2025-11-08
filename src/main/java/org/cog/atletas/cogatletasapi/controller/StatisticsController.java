@@ -20,7 +20,7 @@ public class StatisticsController {
         this.svc = svc;
     }
 
-    // General del sistema (rango opcional)
+    // LOS TIEMPO SDEL ATLETA PARA ESTADISTICAS
     @GetMapping("/general")
     public ResponseEntity<GeneralStatsResponse> general(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -28,7 +28,7 @@ public class StatisticsController {
         return ResponseEntity.ok(svc.general(from, to));
     }
 
-    // Por atleta (rango opcional)
+    // RANGO DEL ATLETA (FORMA DE MEDICION)
     @GetMapping("/atleta/{atletaId}")
     public ResponseEntity<AthleteStatsResponse> porAtleta(
             @PathVariable Long atletaId,
@@ -37,7 +37,7 @@ public class StatisticsController {
         return ResponseEntity.ok(svc.porAtleta(atletaId, from, to));
     }
 
-    // Evolución mensual del atleta (rango opcional)
+    // EVOLUCION DEL ATLETA POR MES
     @GetMapping("/atleta/{atletaId}/evolucion")
     public ResponseEntity<List<MonthlyPoint>> evolucion(
             @PathVariable Long atletaId,
@@ -46,7 +46,7 @@ public class StatisticsController {
         return ResponseEntity.ok(svc.evolucionMensual(atletaId, from, to));
     }
 
-    // Nacional vs Internacional para atleta (rango opcional)
+    // COMPARACION DE NACIONAL CON INTERNACIONAL
     @GetMapping("/atleta/{atletaId}/ubicacion")
     public ResponseEntity<NationalInternationalResponse> ubicacion(
             @PathVariable Long atletaId,
@@ -55,7 +55,7 @@ public class StatisticsController {
         return ResponseEntity.ok(svc.nacionalVsInternacional(atletaId, from, to));
     }
 
-    // Por disciplina (rango opcional)
+    // COMPARACION DE DISCIPLINAS
     @GetMapping("/por-disciplina")
     public ResponseEntity<List<DisciplineStatsResponse>> porDisciplina(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,

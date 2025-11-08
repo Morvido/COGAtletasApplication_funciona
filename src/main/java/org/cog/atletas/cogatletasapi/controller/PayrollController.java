@@ -21,7 +21,7 @@ public class PayrollController {
         this.payrollService = payrollService;
     }
 
-    // Calcular y guardar un pago del mes para un atleta
+    // CALCULO PARA EL PAGO DEL ATLETA
     @PostMapping("/calcular")
     public ResponseEntity<PaymentResponse> calcular(@RequestParam Long atletaId,
                                                     @RequestParam int year,
@@ -29,26 +29,26 @@ public class PayrollController {
         return ResponseEntity.ok(payrollService.calculateAndSave(atletaId, year, month));
     }
 
-    // Obtener un pago
+    // OBTENEMOS EL PAGO
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(payrollService.get(id));
     }
 
-    // Listar pagos por atleta
+    // LISTAMOS LOS PAGOS QUE HAN RECIBIDO LOS ATLETAS
     @GetMapping("/por-atleta/{atletaId}")
     public ResponseEntity<List<PaymentResponse>> listarPorAtleta(@PathVariable Long atletaId) {
         return ResponseEntity.ok(payrollService.listByAthlete(atletaId));
     }
 
-    // Listar pagos por mes
+    // ACA ES UNA OPCION SOLO PARA LISTAR LOS PAGOS POR MES
     @GetMapping("/por-mes")
     public ResponseEntity<List<PaymentResponse>> listarPorMes(@RequestParam int year,
                                                               @RequestParam int month) {
         return ResponseEntity.ok(payrollService.listByMonth(year, month));
     }
 
-    // Exportar CSV simple (sin dependencia extra)
+    // EXPORTAMOS LOS PAGOS A UN CSV ASÍ TENEMOS MEJOR CONTROL DE DEPENDENCIA
     @GetMapping(value = "/{id}/csv", produces = "text/csv")
     public ResponseEntity<byte[]> exportCsv(@PathVariable Long id) {
         PaymentResponse p = payrollService.get(id);

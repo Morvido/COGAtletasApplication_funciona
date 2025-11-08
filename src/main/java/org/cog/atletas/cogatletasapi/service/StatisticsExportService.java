@@ -9,3 +9,5 @@ public interface StatisticsExportService {
     String nationalVsInternationalAsCsv(Long atletaId, LocalDate from, LocalDate to);
     String byDisciplineAsCsv(LocalDate from, LocalDate to);
 }
+
+// LAS IMPLEMENTACIONES DE LOS ARCHIVOS DE EXPORTACION

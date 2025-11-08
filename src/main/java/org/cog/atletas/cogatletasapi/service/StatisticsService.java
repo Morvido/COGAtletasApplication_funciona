@@ -12,3 +12,5 @@ public interface StatisticsService {
     NationalInternationalResponse nacionalVsInternacional(Long atletaId, LocalDate from, LocalDate to);
     List<DisciplineStatsResponse> porDisciplina(LocalDate from, LocalDate to);
 }
+
+// LAS IMPLEMENTACIONES DE LAS ESTADISTICAS

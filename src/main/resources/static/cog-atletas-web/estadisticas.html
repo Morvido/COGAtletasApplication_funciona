@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Estadísticas - COG Atletas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0c1220;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    input, select, button {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #2b3b65;
+      background: #0f1730;
+      color: white;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+    }
+    .btn {
+      background: #007bff;
+    }
+    .btn-sec {
+      background: #2b3b65;
+    }
+    .chart-container {
+      background: #121a2b;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 30px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    canvas {
+      width: 100% !important;
+      max-height: 400px;
+    }
+    .export {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📊 Estadísticas de Entrenamientos</h1>
+
+  <div class="filtros">
+    <input type="date" id="desde" />
+    <input type="date" id="hasta" />
+    <button class="btn" id="btnCargar">🔍 Consultar</button>
+    <button class="btn-sec" id="btnLimpiar">Limpiar</button>
+  </div>
+
+  <div class="export">
+    <button class="btn-sec" onclick="exportar('general')">⬇️ Exportar General</button>
+    <button class="btn-sec" onclick="exportar('disciplinas')">⬇️ Exportar Disciplinas</button>
+  </div>
+
+  <div id="contenedorGraficas">
+    <div class="chart-container">
+      <h3>🏅 Rendimiento por Disciplina</h3>
+      <canvas id="chartDisciplinas"></canvas>
+    </div>
+
+    <div class="chart-container">
+      <h3>🌎 Entrenamientos Nacionales vs Internacionales</h3>
+      <canvas id="chartUbicacion"></canvas>
+    </div>
+
+    <div class="chart-container">
+      <h3>💪 Evolución General del Desempeño</h3>
+      <canvas id="chartEvolucion"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8085/api/v1";
+    let chartDisc, chartUbic, chartEvo;
+
+    // Inicializa los gráficos
+    function initCharts() {
+      const ctx1 = document.getElementById("chartDisciplinas");
+      const ctx2 = document.getElementById("chartUbicacion");
+      const ctx3 = document.getElementById("chartEvolucion");
+
+      chartDisc = new Chart(ctx1, {
+        type: "bar",
+        data: { labels: [], datasets: [{ label: "Promedio de rendimiento", data: [], backgroundColor: "#007bff" }] },
+      });
+
+      chartUbic = new Chart(ctx2, {
+        type: "pie",
+        data: { labels: ["Nacional", "Internacional"], datasets: [{ data: [0,0], backgroundColor: ["#00b4d8", "#f72585"] }] },
+      });
+
+      chartEvo = new Chart(ctx3, {
+        type: "line",
+        data: { labels: [], datasets: [{ label: "Evolución", data: [], borderColor: "#ffb703", fill: false }] },
+      });
+    }
+
+    async function cargarEstadisticas() {
+      const desde = document.getElementById("desde").value;
+      const hasta = document.getElementById("hasta").value;
+      const params = new URLSearchParams();
+      if (desde) params.append("from", desde);
+      if (hasta) params.append("to", hasta);
+
+      // 1️⃣ Disciplinas
+      const resDisc = await fetch(`${API_BASE}/estadisticas/disciplinas?${params}`);
+      const dataDisc = await resDisc.json();
+
+      chartDisc.data.labels = dataDisc.map(d => d.disciplina);
+      chartDisc.data.datasets[0].data = dataDisc.map(d => d.promedio);
+      chartDisc.update();
+
+      // 2️⃣ Ubicación
+      const resUbic = await fetch(`${API_BASE}/estadisticas/ubicacion?${params}`);
+      const dataUbic = await resUbic.json();
+      const nacional = dataUbic.nacional || 0;
+      const internacional = dataUbic.internacional || 0;
+      chartUbic.data.datasets[0].data = [nacional, internacional];
+      chartUbic.update();
+
+      // 3️⃣ Evolución
+      const resEvo = await fetch(`${API_BASE}/estadisticas/evolucion?${params}`);
+      const dataEvo = await resEvo.json();
+      chartEvo.data.labels = dataEvo.map(e => e.fecha);
+      chartEvo.data.datasets[0].data = dataEvo.map(e => e.promedio);
+      chartEvo.update();
+    }
+
+    function exportar(tipo) {
+      const desde = document.getElementById("desde").value;
+      const hasta = document.getElementById("hasta").value;
+      let url = `${API_BASE}/estadisticas/export/${tipo}.csv`;
+      const params = new URLSearchParams();
+      if (desde) params.append("from", desde);
+      if (hasta) params.append("to", hasta);
+      if ([...params].length) url += "?" + params.toString();
+      window.open(url, "_blank");
+    }
+
+    document.getElementById("btnCargar").onclick = cargarEstadisticas;
+    document.getElementById("btnLimpiar").onclick = ()=>{
+      document.getElementById("desde").value="";
+      document.getElementById("hasta").value="";
+      cargarEstadisticas();
+    };
+
+    initCharts();
+    cargarEstadisticas();
+  </script>
+</body>
+</html>

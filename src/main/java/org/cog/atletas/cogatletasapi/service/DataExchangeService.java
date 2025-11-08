@@ -9,19 +9,22 @@ import java.util.List;
 
 public interface DataExchangeService {
 
-    // Export JSON (como listas de DTOs simples)
+    // LAS IMPLEMENTACIONES DE EXPORTACION
+
+    // EXPORTAR JSON A UN TEXTO SIMPLE
     List<AthleteRequest> exportAthletesAsJson();
     List<TrainingResponse> exportTrainingsAsJson(Long athleteId, YearMonth ym);
 
-    // Import JSON
+    // IMPORTACION JSON
     int importAthletesFromJson(List<AthleteRequest> atletas);
     int importTrainingsFromJson(List<TrainingRequest> entrenos);
 
-    // Export CSV (regresan texto CSV)
+    // TEXTO A CSV
     String exportAthletesAsCsv();
     String exportTrainingsAsCsv(Long athleteId, YearMonth ym);
 
-    // Import CSV (entrada texto CSV)
+    // IMPORTAR CSV A TEXTO
     int importAthletesFromCsv(String csv);
     int importTrainingsFromCsv(String csv);
 }
+

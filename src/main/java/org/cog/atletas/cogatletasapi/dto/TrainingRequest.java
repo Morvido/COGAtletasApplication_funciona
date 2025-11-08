@@ -4,6 +4,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
+
+// EL RESPONSE DE ENTRENAMIENTO, LOS DAOTS QUE VA A EVALUAR Y SUS
+//CLASESS CREADAS
+
 public class TrainingRequest {
 
     @NotNull
@@ -17,7 +21,7 @@ public class TrainingRequest {
 
     private Double valorNumerico;
 
-    private String metrica; // "MAYOR_MEJOR" o "MENOR_MEJOR"
+    private String metrica; // COMPARACION MAYOR Y MENOR
 
     @NotBlank
     private String ubicacion;

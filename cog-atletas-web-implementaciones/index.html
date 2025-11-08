@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>COG Atletas · Panel de gestión</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fb;
+            color: #20293c;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: radial-gradient(circle at 0% 0%, #2979ff, #0040a8);
+            color: white;
+            padding: 2.5rem clamp(1.5rem, 3vw, 3rem) 2rem;
+            box-shadow: 0 12px 30px rgba(0, 61, 173, 0.25);
+        }
+
+        header h1 {
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        header p {
+            max-width: 780px;
+            margin: 0.75rem 0 0;
+            font-weight: 500;
+            opacity: 0.92;
+        }
+
+        main {
+            flex: 1;
+            padding: clamp(1.5rem, 2vw, 2.5rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 16px 35px rgba(15, 36, 84, 0.08);
+            padding: clamp(1.25rem, 2vw, 1.75rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        h3 {
+            margin: 0 0 0.75rem;
+            font-size: 1.05rem;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .card {
+            border: 1px solid #e2e8f4;
+            border-radius: 14px;
+            padding: clamp(1rem, 1.5vw, 1.25rem);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            background: #fbfdff;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        input, select, textarea {
+            font: inherit;
+            padding: 0.6rem 0.75rem;
+            border-radius: 10px;
+            border: 1px solid #cbd5f0;
+            background: white;
+            transition: border 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2979ff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(41, 121, 255, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        button {
+            font: inherit;
+            border: none;
+            border-radius: 10px;
+            padding: 0.65rem 1.1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            background: linear-gradient(135deg, #2979ff, #00a3ff);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 8px 16px rgba(41, 121, 255, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(41, 121, 255, 0.3);
+        }
+
+        button.ghost {
+            background: transparent;
+            border: 1px solid rgba(41, 121, 255, 0.35);
+            color: #2979ff;
+            box-shadow: none;
+        }
+
+        button.ghost:hover {
+            background: rgba(41, 121, 255, 0.06);
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #ff4d4d, #ff7a7a);
+            box-shadow: 0 10px 20px rgba(255, 80, 80, 0.25);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        thead {
+            background: #e9f1ff;
+            color: #0f2352;
+        }
+
+        th, td {
+            padding: 0.65rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e4e9f6;
+        }
+
+        tbody tr {
+            transition: background 0.1s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(41, 121, 255, 0.05);
+        }
+
+        tbody tr.selected {
+            background: rgba(41, 121, 255, 0.12);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(41, 121, 255, 0.15);
+            color: #0040a8;
+        }
+
+        .info-line {
+            font-size: 0.95rem;
+            padding: 0.6rem 0.9rem;
+            border-radius: 10px;
+            background: rgba(41, 121, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .muted {
+            color: #5c6a87;
+            font-size: 0.85rem;
+        }
+
+        .output {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 1rem;
+            border-radius: 12px;
+            font-family: "Fira Code", "Source Code Pro", monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            max-height: 260px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            padding: 0.9rem 1.1rem;
+            background: #1f2937;
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            min-width: 220px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { background: linear-gradient(135deg, #05c46b, #0fb768); }
+        .toast.error { background: linear-gradient(135deg, #ff4d4d, #ff793a); }
+
+        details {
+            border-radius: 12px;
+            border: 1px solid #e0e5f5;
+            padding: 0.9rem 1rem;
+            background: #f9fbff;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        @media (max-width: 720px) {
+            header {
+                padding: 2.2rem 1.25rem 1.8rem;
+            }
+
+            main {
+                padding: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Centro Olímpico Guatemalteco · Panel de control</h1>
+    <p>Administra atletas, registra entrenamientos, genera planillas y consulta estadísticas desde una sola interfaz. Todos los datos se comunican con la API que ya tienes desplegada en el puerto <strong>8085</strong>.</p>
+</header>
+
+<main>
+    <section class="panel" id="athlete-panel">
+        <div class="panel-header">
+            <h2>Gestión de atletas</h2>
+            <button type="button" id="refresh-athletes">Actualizar lista</button>
+        </div>
+        <div class="two-columns">
+            <form id="athlete-form" class="card">
+                <h3 id="athlete-form-title">Nuevo atleta</h3>
+                <input type="hidden" id="athlete-id">
+
+                <label>Nombre completo
+                    <input type="text" id="athlete-name" placeholder="Nombre y apellidos" required>
+                </label>
+                <label>Edad
+                    <input type="number" id="athlete-age" min="10" max="80" required>
+                </label>
+                <label>Disciplina
+                    <input type="text" id="athlete-discipline" placeholder="Ej. Atletismo" required>
+                </label>
+                <label>Departamento
+                    <input type="text" id="athlete-department" placeholder="Departamento o región" required>
+                </label>
+                <label>Nacionalidad
+                    <input type="text" id="athlete-nationality" placeholder="Ej. Guatemalteca" required>
+                </label>
+                <label>Fecha de ingreso
+                    <input type="date" id="athlete-start" required>
+                </label>
+
+                <div class="form-actions">
+                    <button type="submit" id="athlete-save">Guardar atleta</button>
+                    <button type="button" class="ghost" id="athlete-cancel" hidden>Cancelar edición</button>
+                </div>
+                <p class="muted">Selecciona un atleta del listado para editarlo o gestionar sus entrenamientos.</p>
+            </form>
+
+            <div class="card" id="athletes-table-wrapper">
+                <div class="panel-header" style="padding:0">
+                    <h3 style="margin:0">Listado de atletas</h3>
+                    <span id="athlete-count" class="tag">0 atletas</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table id="athletes-table">
+                        <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Disciplina</th>
+                            <th>Edad</th>
+                            <th>Departamento</th>
+                            <th>Ingreso</th>
+                            <th style="width:160px;">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td colspan="6" class="muted">Sin información disponible todavía.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel" id="training-panel">
+        <div class="panel-header">
+            <h2>Entrenamientos del atleta seleccionado</h2>
+            <div class="info-line" id="selected-athlete-info">Selecciona un atleta para ver y registrar entrenamientos.</div>
+        </div>
+        <div class="two-columns">
+            <form id="training-form" class="card" autocomplete="off">
+                <h3 id="training-form-title">Nuevo entrenamiento</h3>
+                <input type="hidden" id="training-id">
+
+                <label>Fecha
+                    <input type="date" id="training-date" required>
+                </label>
+                <label>Tipo de entrenamiento
+                    <input type="text" id="training-type" placeholder="Resistencia, técnica, etc." required>
+                </label>
+                <label>Resultado / marca registrada
+                    <input type="text" id="training-result" placeholder="Ej. 52.3 seg" required>
+                </label>
+                <label>Valor numérico (opcional)
+                    <input type="number" step="0.01" id="training-numeric" placeholder="Ej. 52.30">
+                </label>
+                <label>Métrica
+                    <select id="training-metric">
+                        <option value="">Automática (MAYOR_MEJOR)</option>
+                        <option value="MAYOR_MEJOR">Mayor es mejor</option>
+                        <option value="MENOR_MEJOR">Menor es mejor</option>
+                    </select>
+                </label>
+                <label>Ubicación
+                    <input list="location-suggestions" id="training-location" placeholder="Nacional o Internacional" required>
+                    <datalist id="location-suggestions">
+                        <option value="NACIONAL"></option>
+                        <option value="INTERNACIONAL"></option>
+                        <option value="nacional"></option>
+                        <option value="internacional"></option>
+                    </datalist>
+                </label>
+                <label>País (opcional)
+                    <input type="text" id="training-country" placeholder="Ej. Guatemala">
+                </label>
+
+                <div class="form-actions">
+                    <button type="submit" id="training-save">Guardar entrenamiento</button>
+                    <button type="button" class="ghost" id="training-cancel" hidden>Cancelar edición</button>
+                </div>
+                <p class="muted">Los entrenamientos se asociarán automáticamente al atleta seleccionado.</p>
+            </form>
+
+            <div class="card">
+                <div class="panel-header" style="padding:0">
+                    <h3 style="margin:0">Historial de entrenamientos</h3>
+                    <span id="training-count" class="tag">0 registros</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table id="trainings-table">
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Resultado</th>
+                            <th>Ubicación</th>
+                            <th style="width:140px;">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td colspan="5" class="muted">Selecciona un atleta para ver la información.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel" id="extra-panel">
+        <div class="panel-header">
+            <h2>Herramientas avanzadas</h2>
+            <span class="muted">Consultas rápidas de estadísticas, planilla y exportaciones.</span>
+        </div>
+
+        <details open>
+            <summary>Estadísticas</summary>
+            <form id="stats-form" class="two-columns" autocomplete="off">
+                <div class="card">
+                    <h3>Estadística general</h3>
+                    <label>Desde
+                        <input type="date" id="stats-from">
+                    </label>
+                    <label>Hasta
+                        <input type="date" id="stats-to">
+                    </label>
+                    <button type="button" id="stats-general">Consultar sistema</button>
+                </div>
+                <div class="card">
+                    <h3>Por atleta</h3>
+                    <label>ID de atleta
+                        <input type="number" id="stats-athlete-id" min="1" placeholder="Usa el listado superior">
+                    </label>
+                    <label>Desde
+                        <input type="date" id="stats-athlete-from">
+                    </label>
+                    <label>Hasta
+                        <input type="date" id="stats-athlete-to">
+                    </label>
+                    <div class="form-actions">
+                        <button type="button" id="stats-athlete">Resumen</button>
+                        <button type="button" class="ghost" id="stats-evolution">Evolución mensual</button>
+                        <button type="button" class="ghost" id="stats-location">Nacional vs Internacional</button>
+                    </div>
+                </div>
+            </form>
+        </details>
+
+        <details>
+            <summary>Planilla de pagos</summary>
+            <form id="payroll-form" class="two-columns" autocomplete="off">
+                <div class="card">
+                    <h3>Calcular pago mensual</h3>
+                    <label>ID de atleta
+                        <input type="number" id="payroll-athlete" min="1" required>
+                    </label>
+                    <label>Año
+                        <input type="number" id="payroll-year" min="2000" max="2100" required>
+                    </label>
+                    <label>Mes
+                        <input type="number" id="payroll-month" min="1" max="12" required>
+                    </label>
+                    <button type="button" id="payroll-calc">Calcular y guardar</button>
+                </div>
+                <div class="card">
+                    <h3>Consultar pagos existentes</h3>
+                    <label>ID de pago
+                        <input type="number" id="payroll-id" min="1" placeholder="Consulta individual">
+                    </label>
+                    <label>ID atleta
+                        <input type="number" id="payroll-search-athlete" min="1" placeholder="Pagos por atleta">
+                    </label>
+                    <label>Año/Mes
+                        <div style="display:flex; gap:0.6rem;">
+                            <input type="number" id="payroll-search-year" min="2000" max="2100" placeholder="Año">
+                            <input type="number" id="payroll-search-month" min="1" max="12" placeholder="Mes">
+                        </div>
+                    </label>
+                    <div class="form-actions">
+                        <button type="button" id="payroll-get">Obtener pago</button>
+                        <button type="button" class="ghost" id="payroll-by-athlete">Pagos del atleta</button>
+                        <button type="button" class="ghost" id="payroll-by-month">Pagos del mes</button>
+                    </div>
+                </div>
+            </form>
+        </details>
+
+        <details>
+            <summary>Importación y exportación</summary>
+            <div class="two-columns">
+                <div class="card">
+                    <h3>Descargar datos</h3>
+                    <label>ID de atleta (opcional para entrenamientos)
+                        <input type="number" id="export-athlete" min="1" placeholder="Filtrar entrenamientos">
+                    </label>
+                    <label>Año/Mes (opcional)
+                        <div style="display:flex; gap:0.6rem;">
+                            <input type="number" id="export-year" min="2000" max="2100" placeholder="Año">
+                            <input type="number" id="export-month" min="1" max="12" placeholder="Mes">
+                        </div>
+                    </label>
+                    <div class="form-actions">
+                        <button type="button" id="download-athletes-json">Atletas (JSON)</button>
+                        <button type="button" id="download-athletes-csv" class="ghost">Atletas (CSV)</button>
+                        <button type="button" id="download-trainings-json" class="ghost">Entrenamientos (JSON)</button>
+                        <button type="button" id="download-trainings-csv" class="ghost">Entrenamientos (CSV)</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Importar</h3>
+                    <label>Formato
+                        <select id="import-format">
+                            <option value="athletes-json">Atletas · JSON</option>
+                            <option value="trainings-json">Entrenamientos · JSON</option>
+                            <option value="athletes-csv">Atletas · CSV</option>
+                            <option value="trainings-csv">Entrenamientos · CSV</option>
+                        </select>
+                    </label>
+                    <label>Contenido
+                        <textarea id="import-content" placeholder="Pega aquí el JSON o CSV a importar"></textarea>
+                    </label>
+                    <button type="button" id="import-submit">Enviar datos a la API</button>
+                    <p class="muted">La información se envía tal cual a los endpoints de importación.</p>
+                </div>
+            </div>
+        </details>
+
+        <div>
+            <h3>Respuesta de la API</h3>
+            <pre id="api-output" class="output">Esperando acciones…</pre>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+    const API_BASE = "http://localhost:8085/api/v1";
+    const endpoints = {
+        athletes: `${API_BASE}/atletas`,
+        trainings: `${API_BASE}/trainings`,
+        stats: `${API_BASE}/estadisticas`,
+        payroll: `${API_BASE}/planilla`,
+        data: `${API_BASE}/data`
+    };
+
+    const state = {
+        athletes: [],
+        trainings: [],
+        selectedAthlete: null,
+        selectedTraining: null
+    };
+
+    const refs = {
+        athleteForm: document.getElementById('athlete-form'),
+        athleteId: document.getElementById('athlete-id'),
+        athleteName: document.getElementById('athlete-name'),
+        athleteAge: document.getElementById('athlete-age'),
+        athleteDiscipline: document.getElementById('athlete-discipline'),
+        athleteDepartment: document.getElementById('athlete-department'),
+        athleteNationality: document.getElementById('athlete-nationality'),
+        athleteStart: document.getElementById('athlete-start'),
+        athleteCancel: document.getElementById('athlete-cancel'),
+        athleteFormTitle: document.getElementById('athlete-form-title'),
+        athleteCount: document.getElementById('athlete-count'),
+        athletesTable: document.getElementById('athletes-table').querySelector('tbody'),
+        selectedAthleteInfo: document.getElementById('selected-athlete-info'),
+        trainingForm: document.getElementById('training-form'),
+        trainingId: document.getElementById('training-id'),
+        trainingDate: document.getElementById('training-date'),
+        trainingType: document.getElementById('training-type'),
+        trainingResult: document.getElementById('training-result'),
+        trainingNumeric: document.getElementById('training-numeric'),
+        trainingMetric: document.getElementById('training-metric'),
+        trainingLocation: document.getElementById('training-location'),
+        trainingCountry: document.getElementById('training-country'),
+        trainingCancel: document.getElementById('training-cancel'),
+        trainingFormTitle: document.getElementById('training-form-title'),
+        trainingCount: document.getElementById('training-count'),
+        trainingsTable: document.getElementById('trainings-table').querySelector('tbody'),
+        apiOutput: document.getElementById('api-output'),
+        toast: document.getElementById('toast')
+    };
+
+    const optional = (value) => value === undefined || value === null || value === '' ? null : value;
+
+    const formatDate = (iso) => {
+        if (!iso) return '';
+        const date = new Date(iso + 'T00:00:00');
+        return date.toLocaleDateString('es-GT', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    };
+
+    const showToast = (message, type = 'info') => {
+        refs.toast.textContent = message;
+        refs.toast.className = `toast show ${type === 'success' ? 'success' : type === 'error' ? 'error' : ''}`;
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => {
+            refs.toast.classList.remove('show');
+        }, 3500);
+    };
+
+    const updateOutput = (payload) => {
+        if (payload === undefined || payload === null) {
+            refs.apiOutput.textContent = 'Sin contenido';
+            return;
+        }
+        if (typeof payload === 'string') {
+            refs.apiOutput.textContent = payload;
+        } else {
+            refs.apiOutput.textContent = JSON.stringify(payload, null, 2);
+        }
+    };
+
+    const parseResponse = async (response) => {
+        const contentType = response.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+            return await response.json();
+        }
+        return await response.text();
+    };
+
+    const request = async (url, options = {}) => {
+        const config = { ...options };
+        config.headers = {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+        };
+        const response = await fetch(url, config);
+        const data = await parseResponse(response);
+        if (!response.ok) {
+            const message = typeof data === 'string' ? data : (data?.message || 'Error inesperado');
+            throw new Error(message);
+        }
+        return data;
+    };
+
+    const loadAthletes = async () => {
+        try {
+            const data = await request(endpoints.athletes, { method: 'GET', headers: { 'Accept': 'application/json' } });
+            state.athletes = Array.isArray(data) ? data : [];
+            renderAthletes();
+            showToast('Listado de atletas actualizado', 'success');
+            updateOutput(data);
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const renderAthletes = () => {
+        refs.athletesTable.innerHTML = '';
+        if (!state.athletes.length) {
+            refs.athletesTable.innerHTML = '<tr><td colspan="6" class="muted">Aún no hay atletas registrados.</td></tr>';
+        } else {
+            for (const athlete of state.athletes) {
+                const tr = document.createElement('tr');
+                tr.dataset.id = athlete.id;
+                if (state.selectedAthlete?.id === athlete.id) {
+                    tr.classList.add('selected');
+                }
+                tr.innerHTML = `
+                    <td>${athlete.nombreCompleto}</td>
+                    <td>${athlete.disciplina}</td>
+                    <td>${athlete.edad}</td>
+                    <td>${athlete.departamento}</td>
+                    <td>${formatDate(athlete.fechaIngreso)}</td>
+                    <td>
+                        <div class="form-actions" style="gap:0.4rem;">
+                            <button type="button" data-action="select" data-id="${athlete.id}">Gestionar</button>
+                            <button type="button" class="ghost" data-action="edit" data-id="${athlete.id}">Editar</button>
+                            <button type="button" class="ghost" data-action="delete" data-id="${athlete.id}" style="color:#ff4d4d; border-color:rgba(255,77,77,0.4);">Eliminar</button>
+                        </div>
+                    </td>`;
+                refs.athletesTable.appendChild(tr);
+            }
+        }
+        refs.athleteCount.textContent = `${state.athletes.length} atleta${state.athletes.length === 1 ? '' : 's'}`;
+    };
+
+    const resetAthleteForm = () => {
+        refs.athleteForm.reset();
+        refs.athleteId.value = '';
+        refs.athleteFormTitle.textContent = 'Nuevo atleta';
+        refs.athleteCancel.hidden = true;
+    };
+
+    const populateAthleteForm = (athlete) => {
+        refs.athleteId.value = athlete.id;
+        refs.athleteName.value = athlete.nombreCompleto;
+        refs.athleteAge.value = athlete.edad;
+        refs.athleteDiscipline.value = athlete.disciplina;
+        refs.athleteDepartment.value = athlete.departamento;
+        refs.athleteNationality.value = athlete.nacionalidad;
+        refs.athleteStart.value = athlete.fechaIngreso;
+        refs.athleteFormTitle.textContent = `Editando a ${athlete.nombreCompleto}`;
+        refs.athleteCancel.hidden = false;
+    };
+
+    const selectAthlete = async (athleteId) => {
+        const athlete = state.athletes.find(a => a.id === Number(athleteId));
+        if (!athlete) return;
+        state.selectedAthlete = athlete;
+        state.selectedTraining = null;
+        refs.selectedAthleteInfo.textContent = `Gestionando a ${athlete.nombreCompleto} (ID ${athlete.id})`;
+        refs.trainingFormTitle.textContent = 'Nuevo entrenamiento';
+        refs.trainingCancel.hidden = true;
+        refs.trainingForm.reset();
+        refs.trainingId.value = '';
+        enableTrainingForm(true);
+        renderAthletes();
+        await loadTrainings(athlete.id);
+    };
+
+    const enableTrainingForm = (enabled) => {
+        const controls = refs.trainingForm.querySelectorAll('input, select, button');
+        controls.forEach(el => {
+            if (el.id === 'training-cancel') {
+                el.hidden = !state.selectedTraining;
+            }
+            if (el.type === 'submit' || el.type === 'button' || el.tagName === 'BUTTON') {
+                el.disabled = !enabled && el.id !== 'training-cancel';
+            } else {
+                el.disabled = !enabled;
+            }
+        });
+        if (!enabled) {
+            refs.trainingForm.reset();
+            refs.trainingId.value = '';
+            refs.trainingFormTitle.textContent = 'Nuevo entrenamiento';
+        }
+    };
+
+    const loadTrainings = async (athleteId) => {
+        if (!athleteId) {
+            refs.trainingsTable.innerHTML = '<tr><td colspan="5" class="muted">Selecciona un atleta para ver la información.</td></tr>';
+            refs.trainingCount.textContent = '0 registros';
+            enableTrainingForm(false);
+            return;
+        }
+        try {
+            const data = await request(`${endpoints.trainings}/athlete/${athleteId}`, { method: 'GET', headers: { 'Accept': 'application/json' } });
+            state.trainings = Array.isArray(data) ? data : [];
+            renderTrainings();
+            updateOutput(data);
+            showToast('Entrenamientos actualizados', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const renderTrainings = () => {
+        refs.trainingsTable.innerHTML = '';
+        if (!state.trainings.length) {
+            refs.trainingsTable.innerHTML = '<tr><td colspan="5" class="muted">Sin entrenamientos registrados para este atleta.</td></tr>';
+        } else {
+            for (const training of state.trainings) {
+                const tr = document.createElement('tr');
+                tr.dataset.id = training.id;
+                if (state.selectedTraining?.id === training.id) {
+                    tr.classList.add('selected');
+                }
+                tr.innerHTML = `
+                    <td>${formatDate(training.fecha)}</td>
+                    <td>${training.tipo}</td>
+                    <td>${training.valorRendimiento}</td>
+                    <td>${training.ubicacion || ''}${training.pais ? ` (${training.pais})` : ''}</td>
+                    <td>
+                        <div class="form-actions" style="gap:0.4rem;">
+                            <button type="button" data-action="edit-training" data-id="${training.id}">Editar</button>
+                            <button type="button" class="ghost" data-action="delete-training" data-id="${training.id}" style="color:#ff4d4d; border-color:rgba(255,77,77,0.4);">Eliminar</button>
+                        </div>
+                    </td>`;
+                refs.trainingsTable.appendChild(tr);
+            }
+        }
+        refs.trainingCount.textContent = `${state.trainings.length} registro${state.trainings.length === 1 ? '' : 's'}`;
+    };
+
+    const populateTrainingForm = (training) => {
+        refs.trainingId.value = training.id;
+        refs.trainingDate.value = training.fecha;
+        refs.trainingType.value = training.tipo;
+        refs.trainingResult.value = training.valorRendimiento;
+        refs.trainingNumeric.value = optional(training.valorNumerico) ?? '';
+        refs.trainingMetric.value = training.metrica || '';
+        refs.trainingLocation.value = training.ubicacion || '';
+        refs.trainingCountry.value = training.pais || '';
+        refs.trainingFormTitle.textContent = `Editando entrenamiento (${formatDate(training.fecha)})`;
+        refs.trainingCancel.hidden = false;
+        state.selectedTraining = training;
+        renderTrainings();
+    };
+
+    const resetTrainingForm = () => {
+        refs.trainingForm.reset();
+        refs.trainingId.value = '';
+        refs.trainingFormTitle.textContent = 'Nuevo entrenamiento';
+        refs.trainingCancel.hidden = true;
+        state.selectedTraining = null;
+        renderTrainings();
+    };
+
+    const submitAthlete = async (event) => {
+        event.preventDefault();
+        const payload = {
+            nombreCompleto: refs.athleteName.value.trim(),
+            edad: Number(refs.athleteAge.value),
+            disciplina: refs.athleteDiscipline.value.trim(),
+            departamento: refs.athleteDepartment.value.trim(),
+            nacionalidad: refs.athleteNationality.value.trim(),
+            fechaIngreso: refs.athleteStart.value
+        };
+        const id = refs.athleteId.value;
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `${endpoints.athletes}/${id}` : endpoints.athletes;
+        try {
+            const data = await request(url, { method, body: JSON.stringify(payload) });
+            showToast(`Atleta ${id ? 'actualizado' : 'creado'} correctamente`, 'success');
+            updateOutput(data);
+            resetAthleteForm();
+            await loadAthletes();
+            if (id) {
+                selectAthlete(id);
+            }
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const deleteAthlete = async (id) => {
+        if (!confirm('¿Eliminar este atleta? Se eliminarán también sus entrenamientos asociados.')) {
+            return;
+        }
+        try {
+            const data = await request(`${endpoints.athletes}/${id}`, { method: 'DELETE' });
+            showToast('Atleta eliminado', 'success');
+            updateOutput(data);
+            if (state.selectedAthlete?.id === Number(id)) {
+                state.selectedAthlete = null;
+                refs.selectedAthleteInfo.textContent = 'Selecciona un atleta para ver y registrar entrenamientos.';
+                enableTrainingForm(false);
+                refs.trainingsTable.innerHTML = '<tr><td colspan="5" class="muted">Selecciona un atleta para ver la información.</td></tr>';
+                refs.trainingCount.textContent = '0 registros';
+            }
+            await loadAthletes();
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const submitTraining = async (event) => {
+        event.preventDefault();
+        if (!state.selectedAthlete) {
+            showToast('Selecciona un atleta primero', 'error');
+            return;
+        }
+        const payload = {
+            fecha: refs.trainingDate.value,
+            tipo: refs.trainingType.value.trim(),
+            valorRendimiento: refs.trainingResult.value.trim(),
+            valorNumerico: optional(refs.trainingNumeric.value) ? Number(refs.trainingNumeric.value) : null,
+            metrica: optional(refs.trainingMetric.value),
+            ubicacion: refs.trainingLocation.value.trim(),
+            pais: optional(refs.trainingCountry.value)?.trim() || null,
+            atletaId: state.selectedAthlete.id
+        };
+        const id = refs.trainingId.value;
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `${endpoints.trainings}/${id}` : endpoints.trainings;
+        try {
+            const data = await request(url, { method, body: JSON.stringify(payload) });
+            showToast(`Entrenamiento ${id ? 'actualizado' : 'registrado'}`, 'success');
+            updateOutput(data);
+            resetTrainingForm();
+            await loadTrainings(state.selectedAthlete.id);
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const deleteTraining = async (id) => {
+        if (!confirm('¿Eliminar este entrenamiento?')) {
+            return;
+        }
+        try {
+            await request(`${endpoints.trainings}/${id}`, { method: 'DELETE', headers: { 'Accept': 'application/json' } });
+            showToast('Entrenamiento eliminado', 'success');
+            if (state.selectedTraining?.id === Number(id)) {
+                resetTrainingForm();
+            }
+            await loadTrainings(state.selectedAthlete?.id);
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const buildQuery = (params) => {
+        const query = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                query.set(key, value);
+            }
+        });
+        const qs = query.toString();
+        return qs ? `?${qs}` : '';
+    };
+
+    const runStatsRequest = async (path, params = {}) => {
+        try {
+            const qs = buildQuery(params);
+            const data = await request(`${endpoints.stats}${path}${qs}`, { method: 'GET', headers: { 'Accept': 'application/json' } });
+            updateOutput(data);
+            showToast('Consulta realizada', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const runPayrollRequest = async (path, params = {}) => {
+        try {
+            const qs = buildQuery(params);
+            const data = await request(`${endpoints.payroll}${path}${qs}`, { method: 'GET', headers: { 'Accept': 'application/json' } });
+            updateOutput(data);
+            showToast('Información de planilla obtenida', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const calculatePayroll = async () => {
+        const atletaId = document.getElementById('payroll-athlete').value;
+        const year = document.getElementById('payroll-year').value;
+        const month = document.getElementById('payroll-month').value;
+        if (!atletaId || !year || !month) {
+            showToast('Completa los datos de atleta, año y mes.', 'error');
+            return;
+        }
+        try {
+            const qs = buildQuery({ atletaId, year, month });
+            const data = await request(`${endpoints.payroll}/calcular${qs}`, { method: 'POST', headers: { 'Accept': 'application/json' } });
+            updateOutput(data);
+            showToast('Pago calculado correctamente', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const downloadFile = async (url, filename) => {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                const message = await response.text();
+                throw new Error(message || 'No se pudo descargar el archivo');
+            }
+            const blob = await response.blob();
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            URL.revokeObjectURL(link.href);
+            document.body.removeChild(link);
+            showToast('Descarga iniciada', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    const handleDownload = (type, format) => {
+        const athleteId = document.getElementById('export-athlete').value;
+        const year = document.getElementById('export-year').value;
+        const month = document.getElementById('export-month').value;
+        const params = {};
+        if (athleteId) params.athleteId = athleteId;
+        if (year && month) {
+            params.year = year;
+            params.month = month;
+        }
+        const qs = buildQuery(params);
+        const url = `${endpoints.data}/export/${type}.${format}${qs}`;
+        const filename = `${type}${athleteId ? `_${athleteId}` : ''}.${format}`;
+        downloadFile(url, filename);
+    };
+
+    const importData = async () => {
+        const format = document.getElementById('import-format').value;
+        const content = document.getElementById('import-content').value.trim();
+        if (!content) {
+            showToast('Pega el contenido a importar.', 'error');
+            return;
+        }
+        const [resource, type] = format.split('-');
+        const url = `${endpoints.data}/import/${resource}.${type}`;
+        const headers = { 'Accept': 'application/json' };
+        let body = content;
+        if (type === 'json') {
+            try {
+                body = JSON.stringify(JSON.parse(content));
+            } catch (error) {
+                showToast('El contenido no es un JSON válido.', 'error');
+                return;
+            }
+            headers['Content-Type'] = 'application/json';
+        } else {
+            headers['Content-Type'] = 'text/csv';
+        }
+        try {
+            const data = await request(url, { method: 'POST', headers, body });
+            updateOutput(data);
+            showToast('Importación completada', 'success');
+            if (resource === 'athletes') {
+                await loadAthletes();
+            }
+            if (resource === 'trainings' && state.selectedAthlete) {
+                await loadTrainings(state.selectedAthlete.id);
+            }
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    };
+
+    document.getElementById('refresh-athletes').addEventListener('click', loadAthletes);
+    refs.athleteForm.addEventListener('submit', submitAthlete);
+    refs.athleteCancel.addEventListener('click', resetAthleteForm);
+
+    refs.athletesTable.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        const row = event.target.closest('tr');
+        if (!row) return;
+        const id = row.dataset.id;
+        if (button) {
+            event.stopPropagation();
+            const action = button.dataset.action;
+            if (action === 'edit') {
+                const athlete = state.athletes.find(a => a.id === Number(id));
+                if (athlete) populateAthleteForm(athlete);
+            } else if (action === 'delete') {
+                deleteAthlete(id);
+            } else if (action === 'select') {
+                selectAthlete(id);
+            }
+        } else {
+            selectAthlete(id);
+        }
+    });
+
+    refs.trainingForm.addEventListener('submit', submitTraining);
+    refs.trainingCancel.addEventListener('click', resetTrainingForm);
+
+    refs.trainingsTable.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        const row = event.target.closest('tr');
+        if (!row || !button) return;
+        event.stopPropagation();
+        const id = row.dataset.id;
+        if (button.dataset.action === 'edit-training') {
+            const training = state.trainings.find(t => t.id === Number(id));
+            if (training) populateTrainingForm(training);
+        } else if (button.dataset.action === 'delete-training') {
+            deleteTraining(id);
+        }
+    });
+
+    document.getElementById('stats-general').addEventListener('click', () => {
+        runStatsRequest('/general', {
+            from: document.getElementById('stats-from').value,
+            to: document.getElementById('stats-to').value
+        });
+    });
+
+    const getStatsAthleteId = () => {
+        const value = document.getElementById('stats-athlete-id').value;
+        if (!value) {
+            showToast('Indica el ID del atleta para la consulta.', 'error');
+            return null;
+        }
+        return value;
+    };
+
+    const getStatsRange = () => ({
+        from: document.getElementById('stats-athlete-from').value,
+        to: document.getElementById('stats-athlete-to').value
+    });
+
+    document.getElementById('stats-athlete').addEventListener('click', () => {
+        const athleteId = getStatsAthleteId();
+        if (!athleteId) return;
+        runStatsRequest(`/atleta/${athleteId}`, getStatsRange());
+    });
+
+    document.getElementById('stats-evolution').addEventListener('click', () => {
+        const athleteId = getStatsAthleteId();
+        if (!athleteId) return;
+        runStatsRequest(`/atleta/${athleteId}/evolucion`, getStatsRange());
+    });
+
+    document.getElementById('stats-location').addEventListener('click', () => {
+        const athleteId = getStatsAthleteId();
+        if (!athleteId) return;
+        runStatsRequest(`/atleta/${athleteId}/ubicacion`, getStatsRange());
+    });
+
+    document.getElementById('payroll-calc').addEventListener('click', calculatePayroll);
+    document.getElementById('payroll-get').addEventListener('click', () => {
+        const id = document.getElementById('payroll-id').value;
+        if (!id) {
+            showToast('Indica el ID del pago.', 'error');
+            return;
+        }
+        runPayrollRequest(`/${id}`);
+    });
+
+    document.getElementById('payroll-by-athlete').addEventListener('click', () => {
+        const id = document.getElementById('payroll-search-athlete').value;
+        if (!id) {
+            showToast('Indica el ID del atleta.', 'error');
+            return;
+        }
+        runPayrollRequest(`/por-atleta/${id}`);
+    });
+
+    document.getElementById('payroll-by-month').addEventListener('click', () => {
+        const year = document.getElementById('payroll-search-year').value;
+        const month = document.getElementById('payroll-search-month').value;
+        if (!year || !month) {
+            showToast('Indica año y mes.', 'error');
+            return;
+        }
+        runPayrollRequest('/por-mes', { year, month });
+    });
+
+    document.getElementById('download-athletes-json').addEventListener('click', () => handleDownload('athletes', 'json'));
+    document.getElementById('download-athletes-csv').addEventListener('click', () => handleDownload('athletes', 'csv'));
+    document.getElementById('download-trainings-json').addEventListener('click', () => handleDownload('trainings', 'json'));
+    document.getElementById('download-trainings-csv').addEventListener('click', () => handleDownload('trainings', 'csv'));
+
+    document.getElementById('import-submit').addEventListener('click', importData);
+
+    enableTrainingForm(false);
+    loadAthletes();
+</script>
+</body>
+</html>

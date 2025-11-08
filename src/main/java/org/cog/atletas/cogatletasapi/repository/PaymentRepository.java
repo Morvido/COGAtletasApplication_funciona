@@ -11,3 +11,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findByAtleta_Id(Long atletaId);
     List<Payment> findByYearAndMonth(int year, int month);
 }
+
+
+// REPOSITORIO PARA LOS PAGOS
